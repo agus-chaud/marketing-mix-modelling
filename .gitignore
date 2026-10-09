@@ -35,3 +35,6 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 99_otros/archive.zip
+
+# Notas personales de estudio
+lessons.md
