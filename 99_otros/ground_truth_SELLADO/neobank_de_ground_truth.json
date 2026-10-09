@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "description": "Neobank DE synthetic MMM \u2014 Parameter Recovery Dataset v2",
+    "disclaimer": "This dataset was not inspired by or derived from any specific company's data. All values are synthetic and illustrative.",
+    "weeks": 104,
+    "period": "2021-01-04 to 2022-12-26",
+    "market": "Germany (DE)",
+    "kpi_primary": "kyc_completed",
+    "noise": "lognormal sigma=0.12",
+    "baseline_share": 0.4451,
+    "media_total_share": 0.4446,
+    "warning": "Do not open this file before fitting your model."
+  },
+  "channels": {
+    "google_brand_spend": {
+      "alpha_adstock_decay": 0.35,
+      "ec_hill_halfsaturation": 0.7,
+      "slope_hill": 1.6,
+      "beta_max_contribution": 1883.67,
+      "true_contribution_share": 0.0628,
+      "true_roas_kyc_per_eur": 0.0551,
+      "true_roas_unit": "KYC/EUR"
+    },
+    "google_generic_spend": {
+      "alpha_adstock_decay": 0.5,
+      "ec_hill_halfsaturation": 1.0,
+      "slope_hill": 1.3,
+      "beta_max_contribution": 4047.44,
+      "true_contribution_share": 0.1046,
+      "true_roas_kyc_per_eur": 0.0391,
+      "true_roas_unit": "KYC/EUR"
+    },
+    "google_uac_spend": {
+      "alpha_adstock_decay": 0.6,
+      "ec_hill_halfsaturation": 1.1,
+      "slope_hill": 1.4,
+      "beta_max_contribution": 2533.41,
+      "true_contribution_share": 0.0575,
+      "true_roas_kyc_per_eur": 0.1092,
+      "true_roas_unit": "KYC/EUR"
+    },
+    "meta_spend": {
+      "alpha_adstock_decay": 0.65,
+      "ec_hill_halfsaturation": 1.2,
+      "slope_hill": 1.2,
+      "beta_max_contribution": 3618.12,
+      "true_contribution_share": 0.0785,
+      "true_roas_kyc_per_eur": 0.0703,
+      "true_roas_unit": "KYC/EUR"
+    },
+    "apple_search_spend": {
+      "alpha_adstock_decay": 0.45,
+      "ec_hill_halfsaturation": 0.9,
+      "slope_hill": 1.5,
+      "beta_max_contribution": 1304.06,
+      "true_contribution_share": 0.0366,
+      "true_roas_kyc_per_eur": 0.0654,
+      "true_roas_unit": "KYC/EUR"
+    },
+    "tiktok_spend": {
+      "alpha_adstock_decay": 0.72,
+      "ec_hill_halfsaturation": 1.3,
+      "slope_hill": 1.1,
+      "beta_max_contribution": 1617.76,
+      "true_contribution_share": 0.0314,
+      "true_roas_kyc_per_eur": 0.2012,
+      "true_roas_unit": "KYC/EUR"
+    },
+    "tv_grp": {
+      "alpha_adstock_decay": 0.88,
+      "ec_hill_halfsaturation": 0.8,
+      "slope_hill": 1.0,
+      "beta_max_contribution": 1776.22,
+      "true_contribution_share": 0.0471,
+      "true_roas_kyc_per_eur": null,
+      "true_roas_unit": "KYC/GRP"
+    },
+    "ooh_spend": {
+      "alpha_adstock_decay": 0.55,
+      "ec_hill_halfsaturation": 1.0,
+      "slope_hill": 1.2,
+      "beta_max_contribution": 1157.58,
+      "true_contribution_share": 0.0262,
+      "true_roas_kyc_per_eur": 0.0664,
+      "true_roas_unit": "KYC/EUR"
+    }
+  },
+  "controls": {
+    "ecb_deposit_rate_pct": {
+      "true_beta": 600.0,
+      "note": "KYC per 1pp rate"
+    },
+    "gfk_consumer_confidence": {
+      "true_beta": 12.0,
+      "note": "per 1 SD"
+    },
+    "dax_weekly_return_pct": {
+      "true_beta": -25.0,
+      "note": "per 1 SD"
+    },
+    "google_trends_neobank": {
+      "true_beta": 22.0,
+      "note": "per 1 SD"
+    },
+    "temp_de_avg_celsius": {
+      "true_beta": -18.0,
+      "note": "per 1 SD"
+    },
+    "covid_digital_dummy": {
+      "true_beta": 2200.0,
+      "note": "COVID lockdown digital adoption wave, Q1 2021"
+    },
+    "ukraine_shock_dummy": {
+      "true_beta": -800.0,
+      "note": "Economic uncertainty shock, Feb-Mar 2022"
+    },
+    "competitor_campaign": {
+      "true_beta": -550.0,
+      "note": "per active week"
+    },
+    "regulatory_update_dummy": {
+      "true_beta": 850.0,
+      "note": "PSD2 SCA enforcement \u2014 permanent structural break Sep 2021. EU-wide, not company-specific."
+    },
+    "ecb_hike_dummy": {
+      "true_beta": 0,
+      "note": "ECB rate hike start Jul 2022 \u2014 use as interaction with ecb_deposit_rate_pct"
+    },
+    "app_store_rank": {
+      "true_beta": -180.0,
+      "note": "per 1 SD"
+    },
+    "referral_count": {
+      "true_beta": 2.0,
+      "note": "ENDOGENEITY TRAP: driven by lagged demand. True causal beta near-zero (2.0). Naive model will over-credit referral."
+    }
+  }
+}

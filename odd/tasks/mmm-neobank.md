@@ -1,0 +1,61 @@
+# Feature: mmm-neobank
+
+## Objective
+Portfolio project for a Semi-Senior Data Scientist role (MarTech): a Bayesian Marketing Mix Model
+with PyMC-Marketing on the Kaggle `paolobaldriga/neobank-de-mmm` dataset, calibrated with a
+simulated lift test, with data preparation in SQL (DuckDB + dbt-duckdb).
+
+## Problem / Why
+The role asks for MMM, experimentation, causal inference, time series, data validation and
+Python/SQL pipelines. The dataset ships its data-generating process (`neobank_de_dgp.py`), so model
+estimates can be checked against known ground truth (parameter recovery).
+
+## Scope
+- In: dbt project (sources, staging, quality tests, marts), EDA, baseline MMM, simulated
+  go-dark lift test, calibrated MMM, ground-truth comparison, budget reallocation insight, README,
+  GitHub Actions running `dbt build`.
+- Out: Argentina covariate pipeline (dataset is German; deferred), cloud infra, API/app deploy.
+
+## Constraints
+- Deadline: 1 week (max 2) from 2026-10-09.
+- Local and free. Python 3.12, conda env `mmm_argentina`.
+- Ground truth stays sealed in `99_otros/ground_truth_SELLADO/` until the model is fitted.
+- Teaching mode: every step explained to the user (trainee level, basic SQL).
+- ds-* pipeline adapted: ds-07/ds-08 skipped (not applicable to Bayesian MMM); ds-09 replaced by
+  PyMC-Marketing modelling.
+
+## TDD
+- Mode: off. Source: no project/session configuration and no explicit user choice.
+- Functional checks: `dbt build` (models + tests), notebook execution.
+
+## Delivery
+- Strategy: ask-on-risk (default). Forecast: ~1,500 authored lines across tasks (will slice).
+
+## Tasks
+- [ ] T1 Setup: folder tree (ds-01 convention), git repo, conda env with pymc-marketing, duckdb,
+      dbt-duckdb. Route: inline (mechanical scaffold).
+- [ ] T2 dbt project: source over the raw CSV, `stg_neobank__weekly` model. Route: inline, taught step by step.
+- [ ] T3 Data quality (ds-04-calidad-datos-dbt): dbt tests (unique week, not null, non-negative spend,
+      continuous weekly grid). Route: inline.
+- [ ] T4 EDA (ds-05-eda-dbt): trends, seasonality, spend flighting, correlations, `referral_count`
+      endogeneity check. Route: inline.
+- [ ] T5 Mart `mart_mmm__weekly` ready for modelling. Route: inline.
+- [ ] T6 Baseline MMM (PyMC-Marketing): geometric adstock + saturation, controls, priors, fit,
+      diagnostics (r-hat, ESS, posterior predictive). Route: inline.
+- [ ] T7 Simulated go-dark lift test for one channel; estimate lift with CausalPy. Route: inline.
+- [ ] T8 Calibrated MMM (`add_lift_test_measurements`); unseal ground truth; compare recovery
+      baseline vs calibrated. Route: inline.
+- [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
+- [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
+
+## Acceptance criteria
+- `dbt build` passes locally and in CI.
+- MMM converges (r-hat < 1.01) and recovered parameters are compared with ground truth in a table.
+- Decisions recorded with ds-documentar-decision.
+
+## Progress
+- 2026-10-09: dataset chosen and ground truth verified via DGP script. Folder tree + git created;
+  env install running.
+
+## Next step
+Finish T1 (env verification), then T2.

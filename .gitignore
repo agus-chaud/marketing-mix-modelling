@@ -1,0 +1,37 @@
+# Archivos del sistema
+desktop.ini
+Thumbs.db
+# Entornos
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+# Jupyter
+.ipynb_checkpoints/
+.notebooks/
+# Datos
+datos/
+*.csv
+*.xlsx
+*.parquet
+*.feather
+*.db
+*.sqlite
+*.duckdb
+# Entregables
+entregables/
+reports/
+# Archivos de log
+*.log
+# Configuración de IDE
+.vscode/
+.idea/
+
+# DuckDB y dbt
+*.duckdb
+*.duckdb.wal
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+99_otros/archive.zip
