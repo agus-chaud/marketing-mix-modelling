@@ -74,7 +74,37 @@ def block_q1() -> None:
     save("Q1_kpi_weekly_events")
 
 
-BLOCKS = {"q1": block_q1}
+def block_q2() -> None:
+    """Q2: when is each channel on or off, and how much does it vary?"""
+    activity = query("04_q2_media_activity.sql")
+    weekly = query("05_q2_media_weekly.sql")
+    print(activity.to_string(index=False))
+
+    channels = activity["channel"].tolist()
+    fig, axes = plt.subplots(len(channels), 1, figsize=(12, 1.6 * len(channels)), sharex=True)
+    color = sns.color_palette("viridis", 1)[0]
+    for ax, channel in zip(axes, channels):
+        series = weekly[weekly["channel"] == channel]
+        ax.fill_between(series["week_start"], series["spend"], color=color, alpha=0.6)
+        unit = "GRP" if channel == "tv_grp" else "EUR"
+        ax.set_ylabel(f"{channel} ({unit})", rotation=0, ha="right", va="center", fontsize=8)
+        ax.tick_params(axis="y", labelsize=7)
+    axes[0].set_title("Q2 - Weekly media activity by channel")
+    axes[-1].set_xlabel("Week")
+    save("Q2_media_flighting")
+
+    budget = activity.dropna(subset=["pct_of_eur_budget"]).sort_values("pct_of_eur_budget")
+    fig, ax = plt.subplots(figsize=(8, 4))
+    sns.barplot(data=budget, x="pct_of_eur_budget", y="channel", hue="channel", legend=False, palette="viridis", ax=ax)
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.1f%%", fontsize=8, padding=2)
+    ax.set_title("Q2 - Share of EUR media budget (TV excluded: measured in GRPs)")
+    ax.set_xlabel("% of total EUR spend, 2021-2022")
+    ax.set_ylabel("")
+    save("Q2_budget_share")
+
+
+BLOCKS = {"q1": block_q1, "q2": block_q2}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
