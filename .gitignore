@@ -38,3 +38,4 @@ dbt/dbt_packages/
 
 # Notas personales de estudio
 lessons.md
+dbt/.user.yml

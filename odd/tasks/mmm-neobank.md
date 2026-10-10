@@ -38,7 +38,8 @@ estimates can be checked against known ground truth (parameter recovery).
       duckdb 1.5.6, dbt-core 1.12.5, dbt-duckdb 1.11.0.
       Pending: PyTensor warns "g++ not available" (slow sampling) -> fix before T6.
       Note: template .gitignore excludes the raw CSV -> decide before T10 (CI needs data).
-- [ ] T2 dbt project: source over the raw CSV, `stg_neobank__weekly` model. Route: inline, taught step by step.
+- [x] T2 dbt project: source over the raw CSV, `stg_neobank__weekly` model. Route: inline, taught step by step.
+      Evidence: commit 2a5b69a; `dbt build` PASS=1; view has 104 rows, 2021-01-04..2022-12-26, week_start DATE. Decisions DEC-001..005.
 - [ ] T3 Data quality (ds-04-calidad-datos-dbt): dbt tests (unique week, not null, non-negative spend,
       continuous weekly grid). Route: inline.
 - [ ] T4 EDA (ds-05-eda-dbt): trends, seasonality, spend flighting, correlations, `referral_count`
@@ -62,4 +63,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-Finish T1 (env verification), then T2.
+T3: dbt data-quality tests (ds-04-calidad-datos-dbt).
