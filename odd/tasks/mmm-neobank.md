@@ -32,8 +32,12 @@ estimates can be checked against known ground truth (parameter recovery).
 - Strategy: ask-on-risk (default). Forecast: ~1,500 authored lines across tasks (will slice).
 
 ## Tasks
-- [ ] T1 Setup: folder tree (ds-01 convention), git repo, conda env with pymc-marketing, duckdb,
+- [x] T1 Setup: folder tree (ds-01 convention), git repo, conda env with pymc-marketing, duckdb,
       dbt-duckdb. Route: inline (mechanical scaffold).
+      Evidence: commit aa462ad. Env check: Python 3.12.15, pymc-marketing 1.2.0, pymc 6.3.2,
+      duckdb 1.5.6, dbt-core 1.12.5, dbt-duckdb 1.11.0.
+      Pending: PyTensor warns "g++ not available" (slow sampling) -> fix before T6.
+      Note: template .gitignore excludes the raw CSV -> decide before T10 (CI needs data).
 - [ ] T2 dbt project: source over the raw CSV, `stg_neobank__weekly` model. Route: inline, taught step by step.
 - [ ] T3 Data quality (ds-04-calidad-datos-dbt): dbt tests (unique week, not null, non-negative spend,
       continuous weekly grid). Route: inline.

@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Original Kaggle files (paolobaldriga/neobank-de-mmm). Never modified.
+    tables:
+      - name: neobank_weekly
+        description: One row per week, 2021-01-04 to 2022-12-26, Germany. KPI, media spend and controls.
+        meta:
+          external_location: "read_csv_auto('02_datos/01_Originales/neobank_de_mmm_104w.csv', sample_size = -1)"

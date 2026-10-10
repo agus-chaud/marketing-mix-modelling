@@ -1,0 +1,13 @@
+name: mmm_neobank
+version: "1.0.0"
+config-version: 2
+profile: mmm_neobank
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  mmm_neobank:
+    staging:
+      +materialized: view

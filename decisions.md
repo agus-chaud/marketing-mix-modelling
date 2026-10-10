@@ -1,0 +1,47 @@
+# Registro de Decisiones Técnicas
+
+Por qué se tomó cada decisión, el código ya explica qué se hizo.
+Formato corto: decisión → por qué (con la cifra clave) → regla a futuro.
+
+**El razonamiento completo, con todas las cifras, alternativas descartadas y
+código afectado, está en [`decisions_detalle.md`](decisions_detalle.md)** —
+mismos IDs, mismo orden. Las decisiones superadas no se borran de ninguno de
+los dos archivos.
+
+---
+
+## Índice
+
+| ID | Área | Decisión |
+|----|------|----------|
+| DEC-001 | transversal | Dataset neobank-de-mmm: 104 semanas, 8 canales, ground truth en el script generador |
+| DEC-002 | transversal | DuckDB + dbt para preparar datos; Python (PyMC-Marketing) solo para modelar |
+| DEC-003 | transversal | Pipeline ds-* adaptado: sin ds-07/ds-08, ds-09 reemplazado por PyMC-Marketing |
+| DEC-004 | evaluacion | Ground truth sellado hasta T8 |
+| DEC-005 | importacion | Staging sin `market` (1 valor distinto en 104 filas) |
+
+---
+
+## Pendientes reales
+
+| Decisión | Área |
+|---|---|
+| Instalar compilador g++ para PyTensor (hoy el muestreo corre lento) antes de T6 | setup |
+| El `.gitignore` excluye el CSV original: decidir si se versiona para que CI pueda correr `dbt build` | transversal |
+| Pipeline de covariables argentinas: postergado porque el dataset es alemán | transversal |
+
+---
+
+## Decisiones
+
+**DEC-001 — Dataset neobank-de-mmm.** Se usa el dataset de Kaggle de un neobanco alemán: 104 semanas, 8 canales y el script que generó los datos. **Por qué:** es el único candidato con verdad conocida y gasto en euros; Meridian no trae parámetros (verificado en su repo). **Regla:** para validar un MMM, siempre datos con verdad conocida; si la descripción contradice al script, manda el script.
+
+**DEC-002 — DuckDB + dbt para datos, Python para modelar.** Toda la preparación es SQL versionado en dbt; PyMC-Marketing solo lee la tabla final. **Por qué:** con 104 filas pandas alcanza, pero el aviso pide SQL y validación de datos, que dbt cubre con tests. **Regla:** las transformaciones viven en dbt; si falta tiempo, es lo primero que se recorta.
+
+**DEC-003 — Pipeline ds-* adaptado.** Se usan ds-01, ds-03/04/05 dbt, ds-documentar-decision y ds-readme; se saltean ds-07/ds-08 y ds-09 se reemplaza. **Por qué:** ds-08 es para clasificación y ds-07/ds-09 asumen scikit-learn, no un MMM bayesiano. **Regla:** nunca forzar una fase que no corresponde; registrar cuál se saltea y por qué.
+
+**DEC-004 — Ground truth sellado.** El JSON de parámetros verdaderos queda en `99_otros/ground_truth_SELLADO/` hasta T8. **Por qué:** mirarlo antes sesga priors y especificación, y la validación pierde valor. **Regla:** el ground truth solo evalúa un modelo ya ajustado.
+
+**DEC-005 — Staging sin `market`.** `stg_neobank__weekly` descarta `market` y renombra `weekstart` a `week_start`. **Por qué:** `market` vale "DE" en las 104 filas. **Regla:** columnas constantes se excluyen en staging, con el conteo que lo demuestra.
+
+---

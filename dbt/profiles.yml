@@ -1,0 +1,9 @@
+# Paths are relative to the project root: always run dbt from there
+# with --project-dir dbt --profiles-dir dbt
+mmm_neobank:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 02_datos/04_Caches/mmm.duckdb
+      threads: 1
