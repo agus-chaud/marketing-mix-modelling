@@ -32,6 +32,7 @@ los dos archivos.
 | Instalar compilador g++ para PyTensor (hoy el muestreo corre lento) antes de T6 | setup |
 | El `.gitignore` excluye el CSV original: decidir si se versiona para que CI pueda correr `dbt build` | transversal |
 | Pipeline de covariables argentinas: postergado porque el dataset es alemán | transversal |
+| Definir corte temporal de validación (semanas de holdout) antes de T6 | modelado |
 
 ---
 
