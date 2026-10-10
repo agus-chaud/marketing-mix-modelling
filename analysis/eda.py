@@ -1,0 +1,82 @@
+"""Exploratory data analysis for the MMM (read-only over the DuckDB warehouse).
+
+Each block answers one business question and saves its figures to 06_resultados/eda/figs/.
+Usage (from the project root):
+    python analysis/eda.py --block q1
+"""
+import argparse
+from pathlib import Path
+
+import duckdb
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+DB_PATH = "02_datos/04_Caches/mmm.duckdb"
+SQL_DIR = Path("analysis/sql/eda")
+FIG_DIR = Path("06_resultados/eda/figs")
+TARGET = "kyc_completed"
+
+sns.set_theme(style="ticks", rc={"axes.spines.right": False, "axes.spines.top": False})
+
+
+def query(name: str) -> pd.DataFrame:
+    """Run a saved SQL file in read-only mode and return a DataFrame."""
+    con = duckdb.connect(DB_PATH, read_only=True)
+    try:
+        return con.sql((SQL_DIR / name).read_text(encoding="utf-8")).df()
+    finally:
+        con.close()
+
+
+def save(fig_id: str) -> None:
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    path = FIG_DIR / f"{fig_id}.png"
+    plt.tight_layout()
+    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close()
+    print(f"figure saved: {path}")
+
+
+def block_q1() -> None:
+    """Q1: how do weekly sign-ups evolve (trend, seasonality, events)?"""
+    weekly = query("01_q1_kpi_weekly.sql")
+    by_year = query("02_q1_kpi_by_year.sql")
+    by_event = query("03_q1_kpi_by_event.sql")
+    print(by_year.to_string(index=False))
+    print()
+    print(by_event.to_string(index=False))
+
+    events = {
+        "covid_digital_dummy": "COVID digital wave",
+        "competitor_campaign": "Competitor campaign",
+        "ukraine_shock_dummy": "Ukraine shock",
+        "is_xmas": "Christmas",
+    }
+    colors = sns.color_palette("viridis", len(events))
+
+    fig, ax = plt.subplots(figsize=(12, 4.5))
+    ax.plot(weekly["week_start"], weekly[TARGET], color="0.6", linewidth=1, label="Weekly sign-ups")
+    ax.plot(weekly["week_start"], weekly["kyc_ma8"], color="black", linewidth=2, label="8-week moving average")
+    for (col, label), color in zip(events.items(), colors):
+        weeks = weekly.loc[weekly[col] == 1, "week_start"]
+        for i, w in enumerate(weeks):
+            ax.axvspan(w, w + pd.Timedelta(days=7), color=color, alpha=0.25, label=label if i == 0 else None)
+    psd2 = weekly.loc[weekly["regulatory_update_dummy"] == 1, "week_start"].min()
+    ax.axvline(psd2, color="red", linestyle="--", linewidth=1, label="PSD2 enforcement (permanent)")
+    ax.set_title("Q1 - Weekly completed KYC with events")
+    ax.set_xlabel("Week")
+    ax.set_ylabel("kyc_completed")
+    ax.legend(loc="upper left", fontsize=8, ncol=2)
+    save("Q1_kpi_weekly_events")
+
+
+BLOCKS = {"q1": block_q1}
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--block", required=True, choices=BLOCKS)
+    BLOCKS[parser.parse_args().block]()

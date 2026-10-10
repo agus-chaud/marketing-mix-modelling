@@ -33,6 +33,7 @@ los dos archivos.
 | El `.gitignore` excluye el CSV original: decidir si se versiona para que CI pueda correr `dbt build` | transversal |
 | Pipeline de covariables argentinas: postergado porque el dataset es alemán | transversal |
 | Definir corte temporal de validación (semanas de holdout) antes de T6 | modelado |
+| Segundo MMM con target `first_deposit` (T11): definir si reutiliza la especificación de T8 | modelado |
 
 ---
 

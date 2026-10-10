@@ -53,6 +53,7 @@ estimates can be checked against known ground truth (parameter recovery).
       baseline vs calibrated. Route: inline.
 - [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
 - [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
+- [ ] T11 Second MMM with `first_deposit` as target: which channels bring customers who deposit (compare channel ranking vs T6/T8).
 
 ## Acceptance criteria
 - `dbt build` passes locally and in CI.
