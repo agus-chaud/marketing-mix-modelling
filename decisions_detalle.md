@@ -89,3 +89,51 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `dbt/models/staging/stg_neobank__weekly.sql`.
 
 ---
+
+## DEC-006: Severidad de los tests de calidad
+
+**Área:** calidad-datos | **Fase:** T3 | **Fecha:** 2026-10-10 | **Estado:** Vigente
+
+**Decisión:** 24 tests con severidad `error` (clave primaria `week_start`, `not_null` en KPI y 8 medios, dummies en {0,1}, gasto ≥ 0, `first_deposit ≤ kyc_completed`, calendario semanal continuo en lunes) y 1 test `warn` (semanas con gasto atípico).
+
+**Alternativa descartada:** Todos los tests en `warn`, o el test de outliers en `error`.
+
+**Por qué la descartamos:** Una semana duplicada, un gasto negativo o un hueco en el calendario invalidan el MMM (la serie de adstock se corre); deben frenar el build. Un gasto atípico es plausible (cambios de presupuesto) y no invalida el dato: frenar el build por eso bloquearía sin motivo. Resultado actual: PASS=24, WARN=1 (7 semanas), ERROR=0, idéntico en dos corridas.
+
+**Conclusión:** Siempre `error` para lo que vuelve imposible o inválido el análisis; `warn` para lo sospechoso pero plausible.
+
+**Código afectado:** `dbt/models/staging/_stg__models.yml`, `dbt/tests/*.sql`.
+
+---
+
+## DEC-007: Outliers de gasto se marcan, no se corrigen
+
+**Área:** calidad-datos | **Fase:** T3 | **Fecha:** 2026-10-10 | **Estado:** Vigente
+
+**Decisión:** Agregar `is_suspect_media_outlier` en staging (regla 1,5×IQR sobre Google Brand, Apple Search, TikTok y OOH). Marca 7 de 104 semanas (6,7%); los valores no se modifican.
+
+**Alternativa descartada:** Recortar (winsorizar) o eliminar esas semanas.
+
+**Por qué la descartamos:** Las 7 semanas coinciden con cambios de presupuesto planificados: TikTok en semanas 77–78 (ventana de refuerzo 75–85), OOH en la semana 57 (refuerzo 50–60) y Brand/Apple a fines de 2022 por la rampa de crecimiento. En un MMM esa variación es la que permite identificar el efecto de cada canal: recortarla destruye información.
+
+**Conclusión:** Nunca recortar ni borrar gasto atípico en staging; marcarlo con un flag y decidir en modelado con evidencia.
+
+**Lección aprendida:** Los ceros de gasto (TikTok 64 semanas, TV 68, Meta 44, OOH 36, UAC 35) son semanas apagadas, no faltantes. Imputarlos inventaría pauta inexistente.
+
+**Código afectado:** `dbt/models/staging/stg_neobank__weekly.sql` (CTEs `fences` y `flagged`), `dbt/tests/warn_media_outlier_weeks.sql`.
+
+---
+
+## DEC-008: El warehouse no imputa ni winsoriza
+
+**Área:** calidad-datos | **Fase:** T3 | **Fecha:** 2026-10-10 | **Estado:** Vigente
+
+**Decisión:** Staging solo valida y marca: no hay imputación, recorte, normalización ni escalado. Hoy no hay nulos (0% en 30 columnas), así que nada queda pendiente de imputar.
+
+**Alternativa descartada:** Imputar, winsorizar y escalar en staging.
+
+**Por qué la descartamos:** Son decisiones de modelado: dependen del corte temporal de validación y PyMC-Marketing escala internamente las variables. Hacerlo en el warehouse ocultaría la señal estacional y mezclaría preparación con modelado.
+
+**Conclusión:** Nunca imputar, winsorizar ni escalar en staging o intermediate; hacerlo en la fase de modelado, con corte temporal.
+
+---

@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_neobank__weekly
+    description: One row per week (Monday start), 2021-01-04 to 2022-12-26. Same values as the raw CSV plus quality flags.
+    columns:
+      - name: week_start
+        description: Monday of the week. Primary key.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: kyc_completed
+        description: Primary KPI. Accounts that completed identity verification in the week.
+        data_tests: [not_null]
+      - name: first_deposit
+        data_tests: [not_null]
+
+      - name: google_brand_spend
+        data_tests: [not_null]
+      - name: google_generic_spend
+        data_tests: [not_null]
+      - name: google_uac_spend
+        data_tests: [not_null]
+      - name: meta_spend
+        data_tests: [not_null]
+      - name: apple_search_spend
+        data_tests: [not_null]
+      - name: tiktok_spend
+        data_tests: [not_null]
+      - name: tv_grp
+        description: TV gross rating points (not EUR).
+        data_tests: [not_null]
+      - name: ooh_spend
+        data_tests: [not_null]
+
+      - name: is_xmas
+        data_tests: &binary_flag
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: is_january
+        data_tests: *binary_flag
+      - name: is_summer
+        data_tests: *binary_flag
+      - name: covid_digital_dummy
+        data_tests: *binary_flag
+      - name: ukraine_shock_dummy
+        data_tests: *binary_flag
+      - name: competitor_campaign
+        data_tests: *binary_flag
+      - name: regulatory_update_dummy
+        data_tests: *binary_flag
+      - name: ecb_hike_dummy
+        data_tests: *binary_flag
+
+      - name: is_suspect_media_outlier
+        description: True when brand, Apple Search, TikTok or OOH spend falls outside the 1.5*IQR fences. Flag only; values are not changed.

@@ -53,6 +53,42 @@ renamed as (
 
     from source
 
+),
+
+-- IQR fences per media channel, used only to flag unusual spend weeks.
+-- Flags never change values: outlier handling is a modelling decision.
+fences as (
+
+    select
+        quantile_cont(google_brand_spend, 0.75)
+            + 1.5 * (quantile_cont(google_brand_spend, 0.75) - quantile_cont(google_brand_spend, 0.25))     as brand_upper,
+        quantile_cont(google_brand_spend, 0.25)
+            - 1.5 * (quantile_cont(google_brand_spend, 0.75) - quantile_cont(google_brand_spend, 0.25))     as brand_lower,
+        quantile_cont(apple_search_spend, 0.75)
+            + 1.5 * (quantile_cont(apple_search_spend, 0.75) - quantile_cont(apple_search_spend, 0.25))     as apple_upper,
+        quantile_cont(apple_search_spend, 0.25)
+            - 1.5 * (quantile_cont(apple_search_spend, 0.75) - quantile_cont(apple_search_spend, 0.25))     as apple_lower,
+        quantile_cont(tiktok_spend, 0.75)
+            + 1.5 * (quantile_cont(tiktok_spend, 0.75) - quantile_cont(tiktok_spend, 0.25))                 as tiktok_upper,
+        quantile_cont(ooh_spend, 0.75)
+            + 1.5 * (quantile_cont(ooh_spend, 0.75) - quantile_cont(ooh_spend, 0.25))                       as ooh_upper
+    from renamed
+
+),
+
+flagged as (
+
+    select
+        renamed.*,
+        (
+            google_brand_spend not between fences.brand_lower and fences.brand_upper
+            or apple_search_spend not between fences.apple_lower and fences.apple_upper
+            or tiktok_spend > fences.tiktok_upper
+            or ooh_spend > fences.ooh_upper
+        ) as is_suspect_media_outlier
+    from renamed
+    cross join fences
+
 )
 
-select * from renamed
+select * from flagged

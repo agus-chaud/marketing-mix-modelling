@@ -19,6 +19,9 @@ los dos archivos.
 | DEC-003 | transversal | Pipeline ds-* adaptado: sin ds-07/ds-08, ds-09 reemplazado por PyMC-Marketing |
 | DEC-004 | evaluacion | Ground truth sellado hasta T8 |
 | DEC-005 | importacion | Staging sin `market` (1 valor distinto en 104 filas) |
+| DEC-006 | calidad-datos | 24 tests `error` + 1 `warn`: PASS=24, WARN=1, ERROR=0 |
+| DEC-007 | calidad-datos | Outliers de gasto marcados con flag (7 de 104 semanas), sin corregir |
+| DEC-008 | calidad-datos | El warehouse no imputa ni winsoriza (0% de nulos) |
 
 ---
 
@@ -43,5 +46,11 @@ los dos archivos.
 **DEC-004 — Ground truth sellado.** El JSON de parámetros verdaderos queda en `99_otros/ground_truth_SELLADO/` hasta T8. **Por qué:** mirarlo antes sesga priors y especificación, y la validación pierde valor. **Regla:** el ground truth solo evalúa un modelo ya ajustado.
 
 **DEC-005 — Staging sin `market`.** `stg_neobank__weekly` descarta `market` y renombra `weekstart` a `week_start`. **Por qué:** `market` vale "DE" en las 104 filas. **Regla:** columnas constantes se excluyen en staging, con el conteo que lo demuestra.
+
+**DEC-006 — Severidad de los tests.** 24 tests en `error` (clave, nulos, dummies, gasto ≥ 0, depósitos ≤ altas, calendario continuo) y 1 en `warn` (gasto atípico). **Por qué:** duplicados o huecos rompen el adstock y deben frenar el build; un gasto atípico es plausible. **Regla:** `error` para lo que invalida el análisis, `warn` para lo sospechoso pero plausible.
+
+**DEC-007 — Outliers marcados, no corregidos.** `is_suspect_media_outlier` marca 7 de 104 semanas (6,7%) sin tocar valores. **Por qué:** coinciden con cambios de presupuesto planificados, y esa variación es la que identifica el efecto de cada canal. **Regla:** nunca recortar gasto atípico en staging; marcarlo y decidir en modelado.
+
+**DEC-008 — Sin imputación ni winsorizing en el warehouse.** Staging valida y marca; hoy hay 0% de nulos. **Por qué:** son decisiones de modelado que dependen del corte temporal. **Regla:** imputar, recortar o escalar solo en modelado.
 
 ---

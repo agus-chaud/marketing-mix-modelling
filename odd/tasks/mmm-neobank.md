@@ -40,8 +40,9 @@ estimates can be checked against known ground truth (parameter recovery).
       Note: template .gitignore excludes the raw CSV -> decide before T10 (CI needs data).
 - [x] T2 dbt project: source over the raw CSV, `stg_neobank__weekly` model. Route: inline, taught step by step.
       Evidence: commit 2a5b69a; `dbt build` PASS=1; view has 104 rows, 2021-01-04..2022-12-26, week_start DATE. Decisions DEC-001..005.
-- [ ] T3 Data quality (ds-04-calidad-datos-dbt): dbt tests (unique week, not null, non-negative spend,
+- [x] T3 Data quality (ds-04-calidad-datos-dbt): dbt tests (unique week, not null, non-negative spend,
       continuous weekly grid). Route: inline.
+      Evidence: dbt build PASS=24 WARN=1 ERROR=0 (twice). Report 06_resultados/calidad/informe_calidad_datos.md. DEC-006..008.
 - [ ] T4 EDA (ds-05-eda-dbt): trends, seasonality, spend flighting, correlations, `referral_count`
       endogeneity check. Route: inline.
 - [ ] T5 Mart `mart_mmm__weekly` ready for modelling. Route: inline.
@@ -63,4 +64,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T3: dbt data-quality tests (ds-04-calidad-datos-dbt).
+T4: EDA (ds-05-eda-dbt).
