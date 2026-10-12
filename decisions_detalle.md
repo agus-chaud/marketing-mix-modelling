@@ -153,3 +153,19 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `analysis/sql/eda/09_q5_referral_lead_lag.sql`; selección de columnas del mart en T5.
 
 ---
+
+## DEC-010: Holdout temporal de 13 semanas y mart de modelado
+
+**Área:** modelado | **Fase:** T5 | **Fecha:** 2026-10-12 | **Estado:** Vigente
+
+**Decisión:** El mart `mart_mmm__weekly` marca con `is_holdout` las últimas 13 semanas (2022-10-03 a 2022-12-26) y agrega `time_index` (0..103) como tendencia explícita. El holdout solo mide error de predicción; las estimaciones finales y la comparación con el ground truth se hacen reajustando con las 104 semanas.
+
+**Alternativa descartada:** Holdout de 8 semanas, validación rodante con varios cortes, o selección aleatoria de semanas.
+
+**Por qué la descartamos:** 13 semanas son un trimestre, la unidad de planificación de presupuesto, y el 12,5% de los datos: deja 91 semanas para aprender. 8 semanas dan una evaluación más ruidosa. La validación rodante exige ajustar el modelo bayesiano varias veces (minutos cada uno) dentro de un plazo de una semana. Un corte aleatorio usaría el futuro para predecir el pasado. Costo aceptado: el holdout es el tramo más alto de la serie (media 22.424 vs 18.644 en entrenamiento, +20%) e incluye 2 semanas de Navidad, así que el error será mayor que en el resto.
+
+**Conclusión:** En series de tiempo, siempre validar con las semanas finales, nunca con un corte aleatorio; usar el holdout solo para medir predicción y reajustar con todos los datos para estimar efectos.
+
+**Código afectado:** `dbt/models/marts/mart_mmm__weekly.sql`, `dbt/models/marts/_marts__models.yml`, `dbt/tests/assert_mart_holdout_is_last_quarter.sql`.
+
+---

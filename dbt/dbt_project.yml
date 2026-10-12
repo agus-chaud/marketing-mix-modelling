@@ -11,3 +11,5 @@ models:
   mmm_neobank:
     staging:
       +materialized: view
+    marts:
+      +materialized: table

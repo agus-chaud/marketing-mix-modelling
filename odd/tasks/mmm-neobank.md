@@ -46,7 +46,8 @@ estimates can be checked against known ground truth (parameter recovery).
 - [x] T4 EDA (ds-05-eda-dbt): trends, seasonality, spend flighting, correlations, `referral_count`
       endogeneity check. Route: inline.
       Evidence: 06_resultados/eda/EDA_report.md (Q1-Q5, hypotheses H1-H5), 7 figures, analysis/eda.py --block q1..q5. DEC-009.
-- [ ] T5 Mart `mart_mmm__weekly` ready for modelling. Route: inline.
+- [x] T5 Mart `mart_mmm__weekly` ready for modelling. Route: inline.
+      Evidence: dbt build PASS=32 WARN=1 ERROR=0 (TOTAL=33); 91 training + 13 holdout weeks (holdout 2022-10-03..2022-12-26). DEC-010.
 - [ ] T6 Baseline MMM (PyMC-Marketing): geometric adstock + saturation, controls, priors, fit,
       diagnostics (r-hat, ESS, posterior predictive). Route: inline.
 - [ ] T7 Simulated go-dark lift test for one channel; estimate lift with CausalPy. Route: inline.
@@ -66,4 +67,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T5: mart_mmm__weekly (decide holdout weeks first).
+T6: baseline MMM (fix g++ for PyTensor first).

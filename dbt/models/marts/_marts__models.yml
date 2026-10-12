@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: mart_mmm__weekly
+    description: >
+      Modelling table for the MMM. One row per week, 2021-01-04 to 2022-12-26.
+      The last 13 weeks (one quarter) are flagged as holdout for out-of-sample validation.
+    columns:
+      - name: week_start
+        description: Monday of the week. Primary key.
+        data_tests: [unique, not_null]
+      - name: time_index
+        description: Weeks since 2021-01-04 (0..103). Explicit linear trend for the model.
+        data_tests: [unique, not_null]
+      - name: is_holdout
+        description: True for the last 13 weeks; used only to measure prediction error.
+        data_tests: [not_null]
+      - name: kyc_completed
+        description: Target. Completed identity verifications in the week.
+        data_tests: [not_null]

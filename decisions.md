@@ -23,6 +23,7 @@ los dos archivos.
 | DEC-007 | calidad-datos | Outliers de gasto marcados con flag (7 de 104 semanas), sin corregir |
 | DEC-008 | calidad-datos | El warehouse no imputa ni winsoriza (0% de nulos) |
 | DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
+| DEC-010 | modelado | Holdout temporal: últimas 13 semanas (1 trimestre, 12,5%); tendencia explícita `time_index` |
 
 ---
 
@@ -33,7 +34,6 @@ los dos archivos.
 | Instalar compilador g++ para PyTensor (hoy el muestreo corre lento) antes de T6 | setup |
 | El `.gitignore` excluye el CSV original: decidir si se versiona para que CI pueda correr `dbt build` | transversal |
 | Pipeline de covariables argentinas: postergado porque el dataset es alemán | transversal |
-| Definir corte temporal de validación (semanas de holdout) antes de T6 | modelado |
 | Segundo MMM con target `first_deposit` (T11): definir si reutiliza la especificación de T8 | modelado |
 
 ---
@@ -57,5 +57,7 @@ los dos archivos.
 **DEC-008 — Sin imputación ni winsorizing en el warehouse.** Staging valida y marca; hoy hay 0% de nulos. **Por qué:** son decisiones de modelado que dependen del corte temporal. **Regla:** imputar, recortar o escalar solo en modelado.
 
 **DEC-009 — Fuera del modelo: post-tratamiento y proxies de tendencia.** No entran `first_deposit`, `mau_delta` ni `referral_count`. **Por qué:** las dos primeras ocurren después del registro; `referral_count` tiene r = 0,91 con la tendencia y sin ella su correlación con las altas es casi nula (−0,17 a 0,06). **Regla:** nunca usar como control algo posterior al target o que copia la tendencia; revisar siempre la correlación sin tendencia.
+
+**DEC-010 — Holdout de 13 semanas.** El mart marca las últimas 13 semanas (oct–dic 2022) como `is_holdout` y agrega la tendencia `time_index`. **Por qué:** un trimestre es la unidad de planificación y deja 91 semanas para aprender; el costo es que el holdout es el tramo más alto (+20% vs entrenamiento). **Regla:** en series de tiempo, validar siempre con las semanas finales y reajustar con todo para estimar efectos.
 
 ---
