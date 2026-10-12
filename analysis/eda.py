@@ -104,7 +104,27 @@ def block_q2() -> None:
     save("Q2_budget_share")
 
 
-BLOCKS = {"q1": block_q1, "q2": block_q2}
+def block_q3() -> None:
+    """Q3: do channels move together (multicollinearity) or with the time trend?"""
+    pairs = query("06_q3_media_correlation.sql")
+    order = ["time_trend", "google_brand_spend", "apple_search_spend", "google_generic_spend",
+             "meta_spend", "google_uac_spend", "ooh_spend", "tiktok_spend", "tv_grp"]
+    matrix = pairs.pivot(index="var_a", columns="var_b", values="pearson_r").loc[order, order]
+
+    off_diagonal = pairs[pairs["var_a"] < pairs["var_b"]].copy()
+    off_diagonal["abs_r"] = off_diagonal["pearson_r"].abs()
+    print(off_diagonal.sort_values("abs_r", ascending=False).head(10).to_string(index=False))
+
+    fig, ax = plt.subplots(figsize=(9, 7.5))
+    sns.heatmap(matrix, annot=True, fmt=".2f", cmap="vlag", vmin=-1, vmax=1, center=0,
+                square=True, cbar_kws={"label": "Pearson r"}, ax=ax)
+    ax.set_title("Q3 - Correlation between media channels and the time trend")
+    ax.set_xlabel("")
+    ax.set_ylabel("")
+    save("Q3_media_correlation")
+
+
+BLOCKS = {"q1": block_q1, "q2": block_q2, "q3": block_q3}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
