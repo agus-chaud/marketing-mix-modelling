@@ -169,3 +169,21 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `dbt/models/marts/mart_mmm__weekly.sql`, `dbt/models/marts/_marts__models.yml`, `dbt/tests/assert_mart_holdout_is_last_quarter.sql`.
 
 ---
+
+## DEC-011: Sin compilador g++; el entorno se usa siempre activado
+
+**Área:** setup | **Fase:** T6 | **Fecha:** 2026-10-12 | **Estado:** Vigente
+
+**Decisión:** No se instala g++ en `mmm_argentina`. PyTensor 3.3.3 compila los grafos con Numba (`pytensor.function` usa `NumbaLinker` con `linker=auto`), así que el aviso "g++ not available" solo indica que el backend C no está disponible. Todo script, notebook o kernel se ejecuta con el entorno activado (`conda activate mmm_argentina`), porque MKL necesita `Library\bin` en el PATH.
+
+**Alternativa descartada:** Instalar un compilador MinGW desde conda-forge (`m2w64-toolchain` o similar) para habilitar el backend C; o esquivar el error pasando `blas_cores=None` a `pm.sample`.
+
+**Por qué la descartamos:** El compilador no resuelve el fallo observado: `pm.sample` cortaba con `OSError: WinError 0xc06d007f` en `threadpoolctl` al consultar los hilos de `mkl_rt.3.dll`. Se reprodujo aislado: cargar `mkl_rt.3.dll` sin `Library\bin` en el PATH falla; con el PATH devuelve 4 hilos. Con el PATH de un entorno activado, un modelo de prueba (Normal con 100 observaciones) muestreó 4 cadenas × 1.000 draws en 11 s con r-hat 1,00 y ESS > 3.800. `blas_cores=None` evitaría el síntoma pero deja una DLL que falla al cargar. Instalar un toolchain agrega cientos de MB para un backend que no se usa.
+
+**Conclusión:** Diagnosticar el error real antes de instalar lo que sugiere un warning. Los entornos conda en Windows se usan activados; un `python.exe` invocado por ruta no carga las DLL de `Library\bin`.
+
+**Pendiente asociado:** `numpy` 2.4.6 instalado por pip (pymc-marketing exige `numpy<2.5`) convive con numpy 2.5.3 de conda (MKL); hay dos BLAS cargados (OpenBLAS de numpy y MKL). `pip check` no reporta conflictos; se revisa si aparece otro error de DLL.
+
+**Código afectado:** ninguno (configuración del entorno). Verificación en `odd/tasks/mmm-neobank.md` (T6).
+
+---

@@ -36,7 +36,7 @@ estimates can be checked against known ground truth (parameter recovery).
       dbt-duckdb. Route: inline (mechanical scaffold).
       Evidence: commit aa462ad. Env check: Python 3.12.15, pymc-marketing 1.2.0, pymc 6.3.2,
       duckdb 1.5.6, dbt-core 1.12.5, dbt-duckdb 1.11.0.
-      Pending: PyTensor warns "g++ not available" (slow sampling) -> fix before T6.
+      Resolved in T6.0 (DEC-011): g++ not needed; run with the activated env.
       Note: template .gitignore excludes the raw CSV -> decide before T10 (CI needs data).
 - [x] T2 dbt project: source over the raw CSV, `stg_neobank__weekly` model. Route: inline, taught step by step.
       Evidence: commit 2a5b69a; `dbt build` PASS=1; view has 104 rows, 2021-01-04..2022-12-26, week_start DATE. Decisions DEC-001..005.
@@ -50,6 +50,10 @@ estimates can be checked against known ground truth (parameter recovery).
       Evidence: dbt build PASS=32 WARN=1 ERROR=0 (TOTAL=33); 91 training + 13 holdout weeks (holdout 2022-10-03..2022-12-26). DEC-010.
 - [ ] T6 Baseline MMM (PyMC-Marketing): geometric adstock + saturation, controls, priors, fit,
       diagnostics (r-hat, ESS, posterior predictive). Route: inline.
+      - [x] T6.0 Sampler check: no g++ needed (PyTensor 3.3.3 uses NumbaLinker); pm.sample needs the
+            activated env PATH (MKL DLLs). Test model: 4 chains x 1000 draws in 11 s, r-hat 1.00. DEC-011.
+      - [ ] T6.1 Verify PyMC-Marketing 1.2.0 API in official docs; propose spec; wait for user OK.
+      - [ ] T6.2 Notebook 03_notebooks/03_MMM_Base.ipynb: fit on 91 weeks, holdout eval on 13, refit on 104.
 - [ ] T7 Simulated go-dark lift test for one channel; estimate lift with CausalPy. Route: inline.
 - [ ] T8 Calibrated MMM (`add_lift_test_measurements`); unseal ground truth; compare recovery
       baseline vs calibrated. Route: inline.
@@ -67,4 +71,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T6: baseline MMM (fix g++ for PyTensor first).
+T6.1: verify PyMC-Marketing 1.2.0 API and propose the model spec (waiting for user OK).
