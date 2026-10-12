@@ -22,6 +22,7 @@ los dos archivos.
 | DEC-006 | calidad-datos | 24 tests `error` + 1 `warn`: PASS=24, WARN=1, ERROR=0 |
 | DEC-007 | calidad-datos | Outliers de gasto marcados con flag (7 de 104 semanas), sin corregir |
 | DEC-008 | calidad-datos | El warehouse no imputa ni winsoriza (0% de nulos) |
+| DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
 
 ---
 
@@ -54,5 +55,7 @@ los dos archivos.
 **DEC-007 — Outliers marcados, no corregidos.** `is_suspect_media_outlier` marca 7 de 104 semanas (6,7%) sin tocar valores. **Por qué:** coinciden con cambios de presupuesto planificados, y esa variación es la que identifica el efecto de cada canal. **Regla:** nunca recortar gasto atípico en staging; marcarlo y decidir en modelado.
 
 **DEC-008 — Sin imputación ni winsorizing en el warehouse.** Staging valida y marca; hoy hay 0% de nulos. **Por qué:** son decisiones de modelado que dependen del corte temporal. **Regla:** imputar, recortar o escalar solo en modelado.
+
+**DEC-009 — Fuera del modelo: post-tratamiento y proxies de tendencia.** No entran `first_deposit`, `mau_delta` ni `referral_count`. **Por qué:** las dos primeras ocurren después del registro; `referral_count` tiene r = 0,91 con la tendencia y sin ella su correlación con las altas es casi nula (−0,17 a 0,06). **Regla:** nunca usar como control algo posterior al target o que copia la tendencia; revisar siempre la correlación sin tendencia.
 
 ---

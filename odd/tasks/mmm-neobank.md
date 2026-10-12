@@ -43,8 +43,9 @@ estimates can be checked against known ground truth (parameter recovery).
 - [x] T3 Data quality (ds-04-calidad-datos-dbt): dbt tests (unique week, not null, non-negative spend,
       continuous weekly grid). Route: inline.
       Evidence: dbt build PASS=24 WARN=1 ERROR=0 (twice). Report 06_resultados/calidad/informe_calidad_datos.md. DEC-006..008.
-- [ ] T4 EDA (ds-05-eda-dbt): trends, seasonality, spend flighting, correlations, `referral_count`
+- [x] T4 EDA (ds-05-eda-dbt): trends, seasonality, spend flighting, correlations, `referral_count`
       endogeneity check. Route: inline.
+      Evidence: 06_resultados/eda/EDA_report.md (Q1-Q5, hypotheses H1-H5), 7 figures, analysis/eda.py --block q1..q5. DEC-009.
 - [ ] T5 Mart `mart_mmm__weekly` ready for modelling. Route: inline.
 - [ ] T6 Baseline MMM (PyMC-Marketing): geometric adstock + saturation, controls, priors, fit,
       diagnostics (r-hat, ESS, posterior predictive). Route: inline.
@@ -65,4 +66,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T4: EDA (ds-05-eda-dbt).
+T5: mart_mmm__weekly (decide holdout weeks first).

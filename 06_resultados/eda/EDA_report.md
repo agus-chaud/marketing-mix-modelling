@@ -131,3 +131,48 @@ Consulta: `analysis/sql/eda/00_typing.sql`.
 **Para el modelado:** usar adstock con memoria de varias semanas (TV, OOH, Meta); no elegir controles por su correlación cruda; las magnitudes las tiene que estimar el modelo multivariado, no esta tabla.
 
 ---
+
+## Q5 — ¿`referral_count` es causa o consecuencia de las altas?
+
+**Qué se buscó:** decidir si `referral_count` puede entrar al modelo como control. Un control válido tiene que *causar* altas; si solo acompaña al crecimiento o es consecuencia de él, le roba crédito a los canales y a la tendencia.
+
+**Evidencia:** `09_q5_referral_lead_lag.sql`, `10_q5_referral_weekly.sql`; figura `Q5_referral_vs_signups.png`.
+
+| Comparación | r sin quitar tendencia | r sin tendencia |
+|---|---|---|
+| Referidos vs altas de la semana anterior | 0,45 | −0,17 |
+| Referidos vs altas de la misma semana | 0,48 | −0,10 |
+| Referidos vs altas de la semana siguiente | 0,53 | 0,06 |
+| Referidos vs tendencia temporal | **0,91** | — |
+| Altas vs tendencia temporal | 0,57 | — |
+
+**Lectura:**
+- `referral_count` es casi una copia de la tendencia (r = 0,91): sube de forma pareja durante los dos años.
+- Su correlación con las altas (~0,5) desaparece al quitar la tendencia (entre −0,17 y 0,06). Semana a semana, los referidos no acompañan las subidas y bajadas de las altas: no hay señal de que las causen.
+- La comparación con rezagos no alcanza para probar la dirección causal: sin tendencia, ninguna de las tres supera |r| = 0,17. La evidencia decisiva es la redundancia con la tendencia.
+
+**Para el modelado:** excluir `referral_count`. Junto con la tendencia, competiría con ella (r = 0,91) y el modelo repartiría el crecimiento entre las dos de forma arbitraria. Decisión DEC-009.
+
+---
+
+## Hipótesis para el modelado
+
+Todas tienen nivel de evidencia **exploratoria**: surgen de correlaciones y gráficos, no de un modelo.
+
+| ID | Hipótesis | Evidencia | Cómo se valida |
+|---|---|---|---|
+| H1 | Sin tendencia explícita, el modelo sobrestima Google Brand y Apple Search | Q3 (r con tendencia 0,57 y 0,45); Q4 (r cae a −0,07 y 0,01 sin tendencia) | Modelo con y sin tendencia; contraste con ground truth en T8 |
+| H2 | TV, OOH y Meta tienen efecto arrastre de varias semanas | Q4 (r estable hasta rezago 2–3) | Adstock estimado por el modelo (T6) |
+| H3 | Brand y Apple Search tendrán la mayor incertidumbre de ROI | Q2 (CV 0,08 y 0,12, siempre prendidos) | Ancho del intervalo posterior en T6; lift test en T7 |
+| H4 | Temperatura y estacionalidad explican la caída de verano | Q1 (verano −1.534); Q4 (temperatura r = −0,34 sin tendencia) | Contribución de controles en T6 |
+| H5 | `referral_count` sesgaría el modelo si se incluye | Q5 (r = 0,91 con tendencia) | Opcional: ajustar con y sin la variable y comparar con ground truth |
+
+## Pendientes para las fases siguientes
+
+| Hallazgo | Columnas | Fase |
+|---|---|---|
+| Incluir tendencia como variable propia | `week_start` | T5/T6 |
+| Excluir variables post-tratamiento y proxies de tendencia | `first_deposit`, `mau_delta`, `referral_count` | T5 |
+| Elegir controles por lógica causal, no por correlación cruda | controles macro | T6 |
+| Definir semanas de validación (las finales de 2022 son las más altas de la serie) | `week_start` | antes de T6 |
+| Candidato a lift test: canal siempre prendido (Brand o Apple Search) | `google_brand_spend`, `apple_search_spend` | T7 |

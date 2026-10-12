@@ -137,3 +137,19 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Conclusión:** Nunca imputar, winsorizar ni escalar en staging o intermediate; hacerlo en la fase de modelado, con corte temporal.
 
 ---
+
+## DEC-009: Excluir del modelo variables post-tratamiento y proxies de tendencia
+
+**Área:** seleccion-variables | **Fase:** T4 | **Fecha:** 2026-10-12 | **Estado:** Vigente
+
+**Decisión:** No usar como variables explicativas `first_deposit`, `mau_delta` ni `referral_count`. El target es `kyc_completed`.
+
+**Alternativa descartada:** Incluirlas como controles porque se correlacionan con las altas (`referral_count` r = 0,48 con las altas de la misma semana).
+
+**Por qué la descartamos:** `first_deposit` y `mau_delta` ocurren después del registro y dependen de él (variables post-tratamiento): explicarían el resultado con el propio resultado. `referral_count` tiene r = 0,91 con la tendencia temporal y su correlación con las altas cae a entre −0,17 y 0,06 al quitar la tendencia: no aporta señal semana a semana y competiría con la tendencia por el mismo crecimiento.
+
+**Conclusión:** Nunca incluir como control una variable que ocurre después del target o que es casi una copia de la tendencia; comprobar siempre su correlación sin tendencia antes de aceptarla.
+
+**Código afectado:** `analysis/sql/eda/09_q5_referral_lead_lag.sql`; selección de columnas del mart en T5.
+
+---

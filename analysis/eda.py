@@ -148,7 +148,24 @@ def block_q4() -> None:
     save("Q4_kpi_media_lags")
 
 
-BLOCKS = {"q1": block_q1, "q2": block_q2, "q3": block_q3, "q4": block_q4}
+def block_q5() -> None:
+    """Q5: is referral_count a cause of sign-ups or just a proxy of growth?"""
+    lead_lag = query("09_q5_referral_lead_lag.sql")
+    weekly = query("10_q5_referral_weekly.sql")
+    print(lead_lag.to_string(index=False))
+
+    colors = sns.color_palette("viridis", 2)
+    fig, ax = plt.subplots(figsize=(12, 4.5))
+    ax.plot(weekly["week_start"], weekly["signups_index"], color=colors[0], linewidth=1, label="Sign-ups (index, mean = 100)")
+    ax.plot(weekly["week_start"], weekly["referrals_index"], color=colors[1], linewidth=2, label="Referrals (index, mean = 100)")
+    ax.set_title("Q5 - Referrals follow the growth trend, not the weekly ups and downs of sign-ups")
+    ax.set_xlabel("Week")
+    ax.set_ylabel("Index (mean = 100)")
+    ax.legend(loc="upper left", fontsize=9)
+    save("Q5_referral_vs_signups")
+
+
+BLOCKS = {"q1": block_q1, "q2": block_q2, "q3": block_q3, "q4": block_q4, "q5": block_q5}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
