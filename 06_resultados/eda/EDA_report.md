@@ -157,22 +157,22 @@ Consulta: `analysis/sql/eda/00_typing.sql`.
 
 ## Hipótesis para el modelado
 
-Todas tienen nivel de evidencia **exploratoria**: surgen de correlaciones y gráficos, no de un modelo.
+Todas tienen nivel de evidencia **exploratoria**: surgen de correlaciones y gráficos, no de un modelo. La columna *Estado tras T6* resume lo que mostró el MMM base (`03_notebooks/03_MMM_Base.ipynb`, DEC-012).
 
-| ID | Hipótesis | Evidencia | Cómo se valida |
-|---|---|---|---|
-| H1 | Sin tendencia explícita, el modelo sobrestima Google Brand y Apple Search | Q3 (r con tendencia 0,57 y 0,45); Q4 (r cae a −0,07 y 0,01 sin tendencia) | Modelo con y sin tendencia; contraste con ground truth en T8 |
-| H2 | TV, OOH y Meta tienen efecto arrastre de varias semanas | Q4 (r estable hasta rezago 2–3) | Adstock estimado por el modelo (T6) |
-| H3 | Brand y Apple Search tendrán la mayor incertidumbre de ROI | Q2 (CV 0,08 y 0,12, siempre prendidos) | Ancho del intervalo posterior en T6; lift test en T7 |
-| H4 | Temperatura y estacionalidad explican la caída de verano | Q1 (verano −1.534); Q4 (temperatura r = −0,34 sin tendencia) | Contribución de controles en T6 |
-| H5 | `referral_count` sesgaría el modelo si se incluye | Q5 (r = 0,91 con tendencia) | Opcional: ajustar con y sin la variable y comparar con ground truth |
+| ID | Hipótesis | Evidencia | Cómo se valida | Estado tras T6 |
+|---|---|---|---|---|
+| H1 | Sin tendencia explícita, el modelo sobrestima Google Brand y Apple Search | Q3 (r con tendencia 0,57 y 0,45); Q4 (r cae a −0,07 y 0,01 sin tendencia) | Modelo con y sin tendencia; contraste con ground truth en T8 | Pendiente (T8). El modelo base incluye la tendencia; Brand y Apple reciben ~7% de las altas cada uno, pero ese valor sale del prior |
+| H2 | TV, OOH y Meta tienen efecto arrastre de varias semanas | Q4 (r estable hasta rezago 2–3) | Adstock estimado por el modelo (T6) | **No se puede confirmar.** `adstock_alpha` de TV, OOH y Meta (0,23–0,31) queda casi igual al prior (0,25): los datos no lo informan |
+| H3 | Brand y Apple Search tendrán la mayor incertidumbre de ROI | Q2 (CV 0,08 y 0,12, siempre prendidos) | Ancho del intervalo posterior en T6; lift test en T7 | **Confirmada.** La posterior de su efecto es casi igual al prior (relación de anchos 0,93 y 0,97, contra 0,39–0,61 en los demás canales) |
+| H4 | Temperatura y estacionalidad explican la caída de verano | Q1 (verano −1.534); Q4 (temperatura r = −0,34 sin tendencia) | Contribución de controles en T6 | No evaluada así: la temperatura quedó fuera del modelo (DEC-012) y la caída de verano la absorbe la estacionalidad anual |
+| H5 | `referral_count` sesgaría el modelo si se incluye | Q5 (r = 0,91 con tendencia) | Opcional: ajustar con y sin la variable y comparar con ground truth | Sin cambios: la variable sigue excluida (DEC-009) |
 
 ## Pendientes para las fases siguientes
 
-| Hallazgo | Columnas | Fase |
-|---|---|---|
-| Incluir tendencia como variable propia | `week_start` | T5/T6 |
-| Excluir variables post-tratamiento y proxies de tendencia | `first_deposit`, `mau_delta`, `referral_count` | T5 |
-| Elegir controles por lógica causal, no por correlación cruda | controles macro | T6 |
-| Definir semanas de validación (las finales de 2022 son las más altas de la serie) | `week_start` | antes de T6 |
-| Candidato a lift test: canal siempre prendido (Brand o Apple Search) | `google_brand_spend`, `apple_search_spend` | T7 |
+| Hallazgo | Columnas | Fase | Estado |
+|---|---|---|---|
+| Incluir tendencia como variable propia | `week_start` | T5/T6 | Hecho: `trend` = `time_index`/103 como control (DEC-010, DEC-012) |
+| Excluir variables post-tratamiento y proxies de tendencia | `first_deposit`, `mau_delta`, `referral_count` | T5 | Hecho (DEC-009) |
+| Elegir controles por lógica causal, no por correlación cruda | controles macro | T6 | Hecho: 7 controles; macro, temperatura, Google Trends y ranking de la app fuera (DEC-012) |
+| Definir semanas de validación (las finales de 2022 son las más altas de la serie) | `week_start` | antes de T6 | Hecho: holdout de 13 semanas, MAPE 11,7% (DEC-010) |
+| Candidato a lift test: canal siempre prendido (Brand o Apple Search) | `google_brand_spend`, `apple_search_spend` | T7 | Pendiente; T6 confirma que son los canales que los datos no informan |
