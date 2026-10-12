@@ -1,0 +1,109 @@
+# MMM bayesiano de un neobanco: atribución de altas por canal con verdad conocida
+
+Marketing Mix Model con PyMC-Marketing sobre 104 semanas (2021–2022) de un neobanco alemán simulado, con datos preparados en DuckDB + dbt y calibración mediante un experimento go-dark.
+Diccionario: [`01_Documentos/neobank_de_glossary.md`](01_Documentos/neobank_de_glossary.md)
+
+## Hallazgos clave
+
+- **Apagar Google Brand cuesta 4.542 altas por semana** (90%: 2.171–6.972), el 17,2% de las esperadas, medido con un go-dark de 8 semanas.
+- **El MMM sin calibrar subestimaba a Brand 3,3 veces** (1.392 altas por semana).
+- **Brand y Apple Search no se pueden medir con datos observacionales**: . Están siempre prendidos y casi planos.
+- **El MMM base predice semanas no vistas con un MAPE del 11,7%** (holdout de 13 semanas).
+
+## Problema y enfoque
+Un MMM reparte las altas semanales entre canales, base y factores externos. A diferencia de la atribución multi-touch, no necesita tracking individual, mide canales offline y estima el efecto incremental. Tres riesgos principales:
+
+- **La tendencia:** las altas crecen +20,6% interanual, y Brand y Apple crecen con ella
+  (r = 0,57 y 0,45).
+- **Canales sin variación:** sin semanas de contraste, su efecto queda determinado por el prior.
+- **Controles que son consecuencia del KPI.**
+
+El dataset trae su script generador, así que cada estimación se puede contrastar con la verdad (T8).
+
+```mermaid
+flowchart LR
+    A[CSV Kaggle] --> B[DuckDB] --> C[dbt: source → staging → mart] --> D[MMM PyMC-Marketing]
+    E[Go-dark de Brand<br/>8 semanas] --> F[Serie de tiempo interrumpida] --> G[Lift test]
+    G -. T8 .-> H[MMM calibrado]
+    D -. T8 .-> H
+```
+
+| Fase | Qué se hizo |
+|---|---|
+| T2–T3 Datos | Source y staging en dbt; 31 tests. Último build: PASS=32 (2 modelos + 30 tests), WARN=1, ERROR=0 |
+| T4 EDA | 5 preguntas en SQL, hipótesis H1–H5 ([informe](06_resultados/eda/EDA_report.md)) |
+| T5 Mart | Tendencia explícita (`time_index`) y holdout de las últimas 13 semanas |
+| T6 MMM base | Ajuste con 91 semanas, evaluación en 13, reajuste con 104 |
+| T7 Experimento | Go-dark simulado por un laboratorio ciego; efecto estimado en PyMC |
+
+## Errores comunes evitados
+
+| Decisión | Por qué / evidencia | DEC |
+|---|---|---|
+| Cero de gasto ≠ faltante | TikTok tiene 64 semanas en 0 y TV, 68: son canales apagados; imputar inventaría pauta | 008 |
+| Outliers de gasto marcados, no borrados | 7 de 104 semanas; son cambios de presupuesto planificados que identifican el efecto | 007 |
+| Tendencia explícita | "COVID vs resto" da −1.733 aunque el COVID empujó altas: la base era más baja | 010 |
+| Sin controles macro | BCE r 0,46 → 0,11 y GfK −0,38 → 0,06 al quitar la tendencia: correlación espuria | 012 |
+| Sin variables post-tratamiento | `first_deposit` y `mau_delta` ocurren después del alta | 009 |
+| Sin proxies de tendencia | `referral_count`: r 0,91 con el tiempo; −0,17 a 0,06 con las altas sin tendencia | 009 |
+| Controles por rol causal | `app_store_rank` es consecuencia de las altas; `google_trends` puede ser mediador | 012 |
+| Holdout temporal | Últimas 13 semanas, el tramo más alto (+20% sobre el entrenamiento) | 010 |
+| Priors validados antes de ajustar | Prior predictive: 1,56 → 1,02 veces la mejor semana (la real promedio es 0,76) | 012 |
+| Controles escalados a mano | PyMC-Marketing no escala controles: `trend` = `time_index`/103 | 012 |
+| Divergencias analizadas | 8 → 0 subiendo `target_accept`; 1 aislada en 104 semanas, sin parámetros extremos | 012 |
+| Experimento fuera del período, con laboratorio ciego | Dentro del período se podría restar con el mismo ruido; la regeneración del laboratorio coincide (diferencia 0) | 013 |
+
+Índice completo: [`decisions.md`](decisions.md) (DEC-001 a DEC-014).
+
+## Resultados
+
+| Área | Hallazgo | Interpretación |
+|---|---|---|
+| Convergencia | r-hat ≤ 1,003, ESS > 1.500, 0 divergencias | Resultados confiables |
+| Predicción | MAPE 8,5% en entrenamiento y 11,7% en holdout; R² 0,52 | Generaliza a semanas nuevas |
+| Identificación | Posterior ≈ prior en Brand, Apple y adstock (0,23–0,42 vs 0,25) | Los datos no informan esos parámetros |
+| Atribución | Los medios explican ~36% de las altas | Intervalos de 2 a 3 veces la media |
+| Experimento | Brand: 4.542 altas por semana | 3,3 veces el MMM base: hay que calibrar |
+
+Figuras: [modelo](06_resultados/modelado/figs/) · [experimento](06_resultados/experimento/figs/) ·
+[EDA](06_resultados/eda/figs/)
+
+## Estructura
+
+```
+01_Documentos/   glosario y descripción del dataset
+02_datos/        crudos (no versionados) y mmm.duckdb
+03_notebooks/    01 carga y calidad · 02 EDA · 03 MMM base · 04 lift test
+06_resultados/   informes y figuras
+analysis/sql/    consultas de importación, calidad y EDA
+dbt/             staging, mart y tests
+```
+
+## Cómo reproducir
+
+1. Crear el entorno:
+   ```bash
+   conda create -n mmm_argentina python=3.12
+   conda activate mmm_argentina
+   pip install pymc-marketing==1.2.0 duckdb==1.5.6 dbt-core==1.12.5 dbt-duckdb==1.11.0 nbconvert
+   ```
+   En Windows, trabajar siempre con el entorno activado: MKL necesita `Library\bin` en el PATH
+   (DEC-011). No instalar CausalPy acá, porque baja PyMC a la versión 5 (DEC-014).
+2. Descargar los datos a `02_datos/01_Originales/`:
+   ```bash
+   kaggle datasets download -d paolobaldriga/neobank-de-mmm -p 02_datos/01_Originales --unzip
+   ```
+3. Construir el warehouse y correr los tests. Resultado esperado: PASS=32, WARN=1, ERROR=0.
+   ```bash
+   dbt build --project-dir dbt --profiles-dir dbt
+   ```
+4. Correr los notebooks `01` a `04` en orden. El 04 necesita `experimento_brand_off_2023.csv`
+   (DEC-013).
+
+## Limitaciones y próximos pasos
+- Los datos son simulados: validan el método, no un negocio real.
+- Con 104 semanas no se identifican el arrastre ni los canales siempre prendidos.
+- El experimento es una sola serie, sin grupo de control.
+- `tv_grp` está en GRP y necesita un costo por punto para calcular su ROI.
+
+**Próximos pasos:** T8 calibrar con el lift test y comparar contra la verdad · T9 reasignación de presupuesto · T10 CI con `dbt build` · T11 MMM sobre `first_deposit`.
