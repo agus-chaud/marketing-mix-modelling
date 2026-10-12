@@ -86,3 +86,48 @@ Consulta: `analysis/sql/eda/00_typing.sql`.
 **Para el modelado:** la tendencia tiene que entrar al modelo como variable propia; priors conservadores para Brand y Apple Search; el lift test (T7) es la forma de corregir este sesgo.
 
 ---
+
+## Q4 — ¿Qué relación hay entre gasto y altas?
+
+**Qué se buscó:** una primera pista de qué canales se asocian con las altas y si el efecto aparece con rezago (adstock). No es una medición causal.
+
+**Método:** antes de correlacionar se quitó la tendencia lineal del KPI (*detrend*: KPI menos su recta de tendencia), para que el crecimiento compartido no infle las correlaciones. Se correlacionó el KPI de cada semana con el gasto de 0 a 4 semanas antes.
+
+**Evidencia:** `07_q4_kpi_media_lags.sql`, `08_q4_kpi_controls.sql`; figura `Q4_kpi_media_lags.png`.
+
+**1. Sin quitar la tendencia, Brand y Apple parecen funcionar; quitándola, no muestran nada.**
+
+| Canal | r sin quitar tendencia | r sin tendencia |
+|---|---|---|
+| Google Brand | 0,27 | −0,07 |
+| Apple Search | 0,26 | 0,01 |
+| OOH | 0,19 | 0,27 |
+| Google UAC | 0,20 | 0,17 |
+| TV | 0,13 | 0,15 |
+
+**2. Algunos canales mantienen la correlación varias semanas después (pista de adstock).**
+
+| Canal | rezago 0 | rezago 1 | rezago 2 | rezago 3 |
+|---|---|---|---|---|
+| OOH | 0,27 | 0,27 | 0,23 | 0,25 |
+| TV | 0,15 | 0,14 | 0,15 | 0,05 |
+| Meta | 0,09 | 0,09 | 0,12 | 0,16 |
+
+**3. Controles: dos correlaciones espurias por tendencia compartida.**
+
+| Control | r sin quitar tendencia | r sin tendencia |
+|---|---|---|
+| Tasa BCE | 0,46 | 0,11 |
+| Confianza GfK | −0,38 | 0,06 |
+| Temperatura | −0,24 | −0,34 |
+| Google Trends | 0,02 | 0,32 |
+| Ranking en la app | −0,07 | −0,31 |
+
+**Lectura:**
+- Todas las correlaciones con canales son débiles (|r| ≤ 0,27). Es esperable: las altas dependen de 8 canales, eventos, estacionalidad y un ruido de ~12% a la vez, y una correlación de a pares no puede aislar nada de eso. **No indica que los canales no funcionen.**
+- La tasa BCE y la confianza GfK se correlacionan con las altas solo porque las tres cambian a lo largo de 2022. Sin tendencia, la relación casi desaparece.
+- La temperatura (−0,34) refleja la caída de verano; Google Trends (0,32) y el ranking de la app (−0,31) sí se asocian con las semanas buenas y malas una vez quitada la tendencia.
+
+**Para el modelado:** usar adstock con memoria de varias semanas (TV, OOH, Meta); no elegir controles por su correlación cruda; las magnitudes las tiene que estimar el modelo multivariado, no esta tabla.
+
+---

@@ -124,7 +124,31 @@ def block_q3() -> None:
     save("Q3_media_correlation")
 
 
-BLOCKS = {"q1": block_q1, "q2": block_q2, "q3": block_q3}
+def block_q4() -> None:
+    """Q4: how does the KPI relate to current and past spend, and to the controls?"""
+    lags = query("07_q4_kpi_media_lags.sql")
+    controls = query("08_q4_kpi_controls.sql")
+    wide = lags.pivot(index="channel", columns="lag_weeks", values="r_detrended")
+    print("Detrended KPI vs spend k weeks earlier:")
+    print(wide.to_string())
+    print()
+    print("Raw vs detrended at lag 0:")
+    print(lags[lags["lag_weeks"] == 0][["channel", "r_raw", "r_detrended"]].to_string(index=False))
+    print()
+    print(controls.to_string(index=False))
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    sns.lineplot(data=lags, x="lag_weeks", y="r_detrended", hue="channel", marker="o", palette="viridis", ax=ax)
+    ax.axhline(0, color="0.5", linewidth=0.8)
+    ax.set_xticks(range(5))
+    ax.set_title("Q4 - Correlation of detrended sign-ups with spend k weeks earlier")
+    ax.set_xlabel("Lag (weeks between spend and sign-ups)")
+    ax.set_ylabel("Pearson r (detrended KPI)")
+    ax.legend(fontsize=8, bbox_to_anchor=(1.01, 1), loc="upper left")
+    save("Q4_kpi_media_lags")
+
+
+BLOCKS = {"q1": block_q1, "q2": block_q2, "q3": block_q3, "q4": block_q4}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
