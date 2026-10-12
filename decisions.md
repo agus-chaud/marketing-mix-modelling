@@ -25,6 +25,7 @@ los dos archivos.
 | DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
 | DEC-010 | modelado | Holdout temporal: últimas 13 semanas (1 trimestre, 12,5%); tendencia explícita `time_index` |
 | DEC-011 | setup | Sin g++: PyTensor 3.3.3 compila con Numba; el entorno se usa siempre activado (MKL necesita `Library\bin` en el PATH) |
+| DEC-013 | evaluacion | Lift test simulado por un "laboratorio ciego": Brand apagado 8 semanas en 2023, fuera del período observado |
 | DEC-012 | modelado | MMM base: adstock geométrico (8 sem.), saturación logística, tendencia como control, 7 controles causales; priors de canal σ 0,25 (Brand y Apple 0,1) |
 
 ---
@@ -48,7 +49,7 @@ los dos archivos.
 
 **DEC-003 — Pipeline ds-* adaptado.** Se usan ds-01, ds-03/04/05 dbt, ds-documentar-decision y ds-readme; se saltean ds-07/ds-08 y ds-09 se reemplaza. **Por qué:** ds-08 es para clasificación y ds-07/ds-09 asumen scikit-learn, no un MMM bayesiano. **Regla:** nunca forzar una fase que no corresponde; registrar cuál se saltea y por qué.
 
-**DEC-004 — Ground truth sellado.** El JSON de parámetros verdaderos queda en `99_otros/ground_truth_SELLADO/` hasta T8. **Por qué:** mirarlo antes sesga priors y especificación, y la validación pierde valor. **Regla:** el ground truth solo evalúa un modelo ya ajustado.
+**DEC-004 — Ground truth sellado.** El JSON de parámetros verdaderos queda en `99_otros/ground_truth_SELLADO/` hasta T8 (excepción acotada en DEC-013: un laboratorio ciego usa el script para simular el experimento). **Por qué:** mirarlo antes sesga priors y especificación, y la validación pierde valor. **Regla:** el ground truth solo evalúa un modelo ya ajustado.
 
 **DEC-005 — Staging sin `market`.** `stg_neobank__weekly` descarta `market` y renombra `weekstart` a `week_start`. **Por qué:** `market` vale "DE" en las 104 filas. **Regla:** columnas constantes se excluyen en staging, con el conteo que lo demuestra.
 
@@ -65,5 +66,7 @@ los dos archivos.
 **DEC-011 — Sin g++; entorno siempre activado.** No se instala compilador: PyTensor 3.3.3 elige `NumbaLinker` por defecto y el aviso "g++ not available" solo afecta al backend C, que no se usa. El bloqueo real era otro: `pm.sample` fallaba con `WinError 0xc06d007f` porque MKL (`mkl_rt.3.dll`) no encontraba su DLL de hilos cuando Python corría sin activar el entorno. **Por qué:** con el PATH de `conda activate`, un modelo de prueba muestreó 4 cadenas × 1.000 draws en 11 s con r-hat 1,00; sin el PATH, falla siempre. **Regla:** correr scripts, notebooks y kernels siempre desde el entorno activado; diagnosticar el error real antes de instalar lo que sugiere un warning.
 
 **DEC-012 — Especificación del MMM base.** `GeometricAdstock(l_max=8)`, `LogisticSaturation()`, `yearly_seasonality=2` y como controles `trend` (= `time_index`/103), `is_xmas` y 5 dummies de shocks externos. Quedan afuera `app_store_rank` (consecuencia de las altas), `google_trends_neobank` (la pauta genera búsquedas), temperatura y dummies de verano/enero (los cubre la estacionalidad), BCE/GfK/desempleo (copian la tendencia) y DAX (sin camino causal). Priors de `saturation_beta`: HalfNormal σ = 0,25, y σ = 0,1 para Brand y Apple Search. **Por qué:** el prior predictive check con σ = 0,5/0,2 simulaba una semana típica de 1,6 veces la mejor semana real; con 0,25/0,1 la mediana queda cerca de 1. Brand y Apple van más ajustados porque son planos (CV 0,08 y 0,12) y se mueven con la tendencia (r = 0,57 y 0,45). `target_accept=0.99` porque con 0,90 hubo 8 divergencias; el ajuste de 104 semanas mantiene 1 divergencia aislada (0,025%, sin patrón), aceptada para el modelo base. Resultado: MAPE de holdout 11,7%; la posterior de Brand y Apple es igual al prior (relación de anchos 0,93 y 0,97). **Regla:** controles por lógica causal, nunca por correlación cruda; todo prior pasa por un prior predictive check antes de ajustar.
+
+**DEC-013 — Lift test con laboratorio ciego.** Un agente separado (el "laboratorio") usó el script generador para simular 8 semanas nuevas (2023-01-02 a 2023-02-20) con `google_brand_spend` = 0 y el resto "como siempre". Entregó solo esas 8 semanas observadas en `02_datos/01_Originales/experimento_brand_off_2023.csv`; su script quedó en la carpeta sellada. **Por qué:** el experimento nunca ocurrió y solo el script sabe cuánto aporta Brand. Inventar el efecto sería calibrar con un supuesto propio; esperar a T8 obligaría a ver el ground truth antes de calibrar. Las semanas son posteriores a los datos para que no se pueda restar "con Brand" menos "sin Brand" en la misma semana. Control: la regeneración de las 104 semanas originales coincide exactamente (diferencia máxima 0). **Regla:** excepción acotada a DEC-004; el analista nunca ve parámetros ni el contrafactual, solo los datos que daría un experimento real.
 
 ---

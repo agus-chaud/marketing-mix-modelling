@@ -221,3 +221,21 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `03_notebooks/03_MMM_Base.ipynb`; `06_resultados/modelado/` (figuras T6_01–T6_06, métricas y contribuciones). Los modelos no se guardan: el entorno no tiene backend NetCDF (`h5netcdf`/`netCDF4`); con la misma semilla, el reajuste es reproducible.
 
 ---
+
+## DEC-013: Lift test simulado con un laboratorio ciego
+
+**Área:** evaluacion | **Fase:** T7 | **Fecha:** 2026-10-12 | **Estado:** Vigente
+
+**Decisión:** El experimento de calibración es un *go-dark* de Google Brand: `google_brand_spend` = 0 durante 8 semanas nuevas (2023-01-02 a 2023-02-20), con el resto de los canales, controles, estacionalidad, tendencia y ruido siguiendo el proceso del script generador. Lo simula un agente separado ("laboratorio ciego") que sí lee `neobank_de_dgp.py`. El laboratorio entrega solo las 8 semanas observadas (`02_datos/01_Originales/experimento_brand_off_2023.csv`, mismas 31 columnas que el CSV original). Su script queda en `99_otros/ground_truth_SELLADO/laboratorio/lab_brand_go_dark.py`. El analista no ve parámetros, contrafactual ni diferencia entre escenarios.
+
+**Alternativa descartada:** (B) suponer el efecto de Brand; (C) simular el experimento en T8, después de abrir el ground truth; simular el apagado dentro de 2021–2022.
+
+**Por qué la descartamos:** (B) calibraría el modelo con un supuesto propio y la comparación de T8 perdería sentido. (C) obliga a ver los parámetros verdaderos antes de construir el modelo calibrado, lo que puede sesgarlo. Un apagado dentro del período observado permitiría restar la semana original (Brand prendido) menos la simulada (Brand apagado) con el mismo ruido y obtener el efecto exacto, algo imposible en un experimento real. Con semanas nuevas y ruido nuevo (semilla propia del laboratorio), el efecto hay que estimarlo como en la práctica: comparando lo observado contra lo que se esperaba sin el experimento.
+
+**Controles del laboratorio:** las 104 semanas regeneradas coinciden con el CSV original en las 31 columnas (diferencia máxima de `kyc_completed` = 0). Las 8 semanas continúan los procesos del script (medios, macro, calendario, arrastre de las últimas semanas de 2022). `gfk_consumer_confidence` y `ecb_deposit_rate_pct` siguen las reglas del script más allá de su tabla (valor plano y último valor, respectivamente). No se copió ninguna variable de 2022.
+
+**Conclusión:** Cuando la validación depende de una verdad sellada, separar roles: quien genera los datos del experimento no informa la verdad, y quien analiza solo recibe lo que daría un experimento real.
+
+**Código afectado:** `02_datos/01_Originales/experimento_brand_off_2023.csv` (gitignored, `*.csv`); `99_otros/ground_truth_SELLADO/laboratorio/lab_brand_go_dark.py`.
+
+---

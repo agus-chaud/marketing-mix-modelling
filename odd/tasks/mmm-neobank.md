@@ -60,6 +60,12 @@ estimates can be checked against known ground truth (parameter recovery).
             Brand/Apple saturation_beta posterior = prior (sd ratio 0.93/0.97); adstock_alpha ~ prior. Media ~36% of KPI.
             Models not saved (no NetCDF backend); T8 refits with seed 42.
 - [ ] T7 Simulated go-dark lift test for one channel; estimate lift with CausalPy. Route: inline.
+      - [x] T7.0 Blind lab (delegated subagent, sealed-folder script) simulated Brand go-dark for 8 new weeks
+            (2023-01-02..2023-02-20). Output 02_datos/01_Originales/experimento_brand_off_2023.csv (8 rows, 31 cols,
+            brand = 0). 104-week regeneration matches original exactly. DEC-013.
+      - [ ] T7.1 Decide where CausalPy runs: installing CausalPy 0.9.0 in mmm_argentina would downgrade pymc 6.3.2 -> 5.28.5
+            and pytensor 3 -> 2.38 (breaks T6). Waiting for user decision.
+      - [ ] T7.2 Estimate Brand lift (delta_y, sigma) and build the lift-test table for add_lift_test_measurements.
 - [ ] T8 Calibrated MMM (`add_lift_test_measurements`); unseal ground truth; compare recovery
       baseline vs calibrated. Route: inline.
 - [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
@@ -76,4 +82,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T7: simulated go-dark lift test on an always-on channel (Brand or Apple Search), estimated with CausalPy.
+T7.1: decide where CausalPy runs (separate env vs PyMC-only estimate), then estimate Brand lift.
