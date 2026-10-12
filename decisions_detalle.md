@@ -94,11 +94,11 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 
 **Área:** calidad-datos | **Fase:** T3 | **Fecha:** 2026-10-10 | **Estado:** Vigente
 
-**Decisión:** 24 tests con severidad `error` (clave primaria `week_start`, `not_null` en KPI y 8 medios, dummies en {0,1}, gasto ≥ 0, `first_deposit ≤ kyc_completed`, calendario semanal continuo en lunes) y 1 test `warn` (semanas con gasto atípico).
+**Decisión:** 23 tests con severidad `error` (clave primaria `week_start`, `not_null` en KPI y 8 medios, dummies en {0,1}, gasto ≥ 0, `first_deposit ≤ kyc_completed`, calendario semanal continuo en lunes) y 1 test `warn` (semanas con gasto atípico).
 
 **Alternativa descartada:** Todos los tests en `warn`, o el test de outliers en `error`.
 
-**Por qué la descartamos:** Una semana duplicada, un gasto negativo o un hueco en el calendario invalidan el MMM (la serie de adstock se corre); deben frenar el build. Un gasto atípico es plausible (cambios de presupuesto) y no invalida el dato: frenar el build por eso bloquearía sin motivo. Resultado actual: PASS=24, WARN=1 (7 semanas), ERROR=0, idéntico en dos corridas.
+**Por qué la descartamos:** Una semana duplicada, un gasto negativo o un hueco en el calendario invalidan el MMM (la serie de adstock se corre); deben frenar el build. Un gasto atípico es plausible (cambios de presupuesto) y no invalida el dato: frenar el build por eso bloquearía sin motivo. Resultado actual: PASS=24 (1 modelo + 23 tests), WARN=1 (7 semanas), ERROR=0, idéntico en dos corridas.
 
 **Conclusión:** Siempre `error` para lo que vuelve imposible o inválido el análisis; `warn` para lo sospechoso pero plausible.
 

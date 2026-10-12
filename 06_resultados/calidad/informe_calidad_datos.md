@@ -3,7 +3,7 @@
 Phase T3 (ds-04-calidad-datos-dbt). Model: `stg_neobank__weekly`, 104 rows, 31 columns
 (30 source columns + `is_suspect_media_outlier`). Grain: one row per week (Monday), 2021-01-04 to 2022-12-26.
 
-**Result:** `dbt build` PASS=24, WARN=1, ERROR=0 (identical across two runs).
+**Result:** `dbt build` PASS=24 (1 model + 23 tests), WARN=1, ERROR=0 (identical across two runs). 24 data tests in total: 23 error-severity, 1 warn-severity.
 
 ## Findings
 
