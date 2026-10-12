@@ -25,6 +25,7 @@ los dos archivos.
 | DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
 | DEC-010 | modelado | Holdout temporal: últimas 13 semanas (1 trimestre, 12,5%); tendencia explícita `time_index` |
 | DEC-011 | setup | Sin g++: PyTensor 3.3.3 compila con Numba; el entorno se usa siempre activado (MKL necesita `Library\bin` en el PATH) |
+| DEC-012 | modelado | MMM base: adstock geométrico (8 sem.), saturación logística, tendencia como control, 7 controles causales; priors de canal σ 0,25 (Brand y Apple 0,1) |
 
 ---
 
@@ -62,5 +63,7 @@ los dos archivos.
 **DEC-010 — Holdout de 13 semanas.** El mart marca las últimas 13 semanas (oct–dic 2022) como `is_holdout` y agrega la tendencia `time_index`. **Por qué:** un trimestre es la unidad de planificación y deja 91 semanas para aprender; el costo es que el holdout es el tramo más alto (+20% vs entrenamiento). **Regla:** en series de tiempo, validar siempre con las semanas finales y reajustar con todo para estimar efectos.
 
 **DEC-011 — Sin g++; entorno siempre activado.** No se instala compilador: PyTensor 3.3.3 elige `NumbaLinker` por defecto y el aviso "g++ not available" solo afecta al backend C, que no se usa. El bloqueo real era otro: `pm.sample` fallaba con `WinError 0xc06d007f` porque MKL (`mkl_rt.3.dll`) no encontraba su DLL de hilos cuando Python corría sin activar el entorno. **Por qué:** con el PATH de `conda activate`, un modelo de prueba muestreó 4 cadenas × 1.000 draws en 11 s con r-hat 1,00; sin el PATH, falla siempre. **Regla:** correr scripts, notebooks y kernels siempre desde el entorno activado; diagnosticar el error real antes de instalar lo que sugiere un warning.
+
+**DEC-012 — Especificación del MMM base.** `GeometricAdstock(l_max=8)`, `LogisticSaturation()`, `yearly_seasonality=2` y como controles `trend` (= `time_index`/103), `is_xmas` y 5 dummies de shocks externos. Quedan afuera `app_store_rank` (consecuencia de las altas), `google_trends_neobank` (la pauta genera búsquedas), temperatura y dummies de verano/enero (los cubre la estacionalidad), BCE/GfK/desempleo (copian la tendencia) y DAX (sin camino causal). Priors de `saturation_beta`: HalfNormal σ = 0,25, y σ = 0,1 para Brand y Apple Search. **Por qué:** el prior predictive check con σ = 0,5/0,2 simulaba una semana típica de 1,6 veces la mejor semana real; con 0,25/0,1 la mediana queda cerca de 1. Brand y Apple van más ajustados porque son planos (CV 0,08 y 0,12) y se mueven con la tendencia (r = 0,57 y 0,45). `target_accept=0.99` porque con 0,90 hubo 8 divergencias; el ajuste de 104 semanas mantiene 1 divergencia aislada (0,025%, sin patrón), aceptada para el modelo base. Resultado: MAPE de holdout 11,7%; la posterior de Brand y Apple es igual al prior (relación de anchos 0,93 y 0,97). **Regla:** controles por lógica causal, nunca por correlación cruda; todo prior pasa por un prior predictive check antes de ajustar.
 
 ---

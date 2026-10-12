@@ -48,12 +48,17 @@ estimates can be checked against known ground truth (parameter recovery).
       Evidence: 06_resultados/eda/EDA_report.md (Q1-Q5, hypotheses H1-H5), 7 figures, analysis/eda.py --block q1..q5. DEC-009.
 - [x] T5 Mart `mart_mmm__weekly` ready for modelling. Route: inline.
       Evidence: dbt build PASS=32 WARN=1 ERROR=0 (TOTAL=33); 91 training + 13 holdout weeks (holdout 2022-10-03..2022-12-26). DEC-010.
-- [ ] T6 Baseline MMM (PyMC-Marketing): geometric adstock + saturation, controls, priors, fit,
+- [x] T6 Baseline MMM (PyMC-Marketing): geometric adstock + saturation, controls, priors, fit,
       diagnostics (r-hat, ESS, posterior predictive). Route: inline.
       - [x] T6.0 Sampler check: no g++ needed (PyTensor 3.3.3 uses NumbaLinker); pm.sample needs the
             activated env PATH (MKL DLLs). Test model: 4 chains x 1000 draws in 11 s, r-hat 1.00. DEC-011.
-      - [ ] T6.1 Verify PyMC-Marketing 1.2.0 API in official docs; propose spec; wait for user OK.
-      - [ ] T6.2 Notebook 03_notebooks/03_MMM_Base.ipynb: fit on 91 weeks, holdout eval on 13, refit on 104.
+      - [x] T6.1 Verified PyMC-Marketing 1.2.0 API (installed package + official MMM example); spec approved by user. DEC-012.
+      - [x] T6.2 Notebook 03_notebooks/03_MMM_Base.ipynb (45 cells, executed, 0 errors, 6 figures in 06_resultados/modelado/figs).
+            Evidence: prior predictive v1 median 1.56 vs observed 0.76 -> priors halved (v2 median 1.02).
+            Train fit (91w): max r-hat 1.003, min ESS 1583, 0 divergences; MAPE 8.5%, R2 0.52, coverage 98%.
+            Holdout (13w): MAPE 11.7%. Full fit (104w): r-hat 1.003, ESS > 1600, 1 isolated divergence (accepted, DEC-012); MAPE 8.7%.
+            Brand/Apple saturation_beta posterior = prior (sd ratio 0.93/0.97); adstock_alpha ~ prior. Media ~36% of KPI.
+            Models not saved (no NetCDF backend); T8 refits with seed 42.
 - [ ] T7 Simulated go-dark lift test for one channel; estimate lift with CausalPy. Route: inline.
 - [ ] T8 Calibrated MMM (`add_lift_test_measurements`); unseal ground truth; compare recovery
       baseline vs calibrated. Route: inline.
@@ -71,4 +76,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T6.1: verify PyMC-Marketing 1.2.0 API and propose the model spec (waiting for user OK).
+T7: simulated go-dark lift test on an always-on channel (Brand or Apple Search), estimated with CausalPy.

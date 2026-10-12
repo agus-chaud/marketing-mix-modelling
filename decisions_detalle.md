@@ -187,3 +187,37 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** ninguno (configuración del entorno). Verificación en `odd/tasks/mmm-neobank.md` (T6).
 
 ---
+
+## DEC-012: Especificación del MMM base
+
+**Área:** modelado | **Fase:** T6 | **Fecha:** 2026-10-12 | **Estado:** Vigente
+
+**Decisión:** El MMM base (PyMC-Marketing 1.2.0, `pymc_marketing.mmm.MMM`) usa:
+- Target `kyc_completed`; 8 canales (7 en euros + `tv_grp` en GRP).
+- `GeometricAdstock(l_max=8)` con prior por defecto `Beta(1, 3)`.
+- `LogisticSaturation()` con `saturation_lam` por defecto `Gamma(3, 1)`.
+- `yearly_seasonality=2` (4 términos de Fourier), sin `sin52`/`cos52`.
+- Controles: `trend` (= `time_index` / 103), `is_xmas`, `covid_digital_dummy`, `ukraine_shock_dummy`, `competitor_campaign`, `regulatory_update_dummy`, `ecb_hike_dummy`.
+- Priors: intercepto `Normal(0,5; 0,2)`; `saturation_beta` `HalfNormal(σ = 0,25)` y `σ = 0,1` para `google_brand_spend` y `apple_search_spend`; `gamma_control` `Normal(0; 0,5)`; `gamma_fourier` `Laplace(0; 0,2)`; ruido `HalfNormal(0,2)`.
+- Muestreo: 4 cadenas, 1.000 de calentamiento, 1.000 guardadas, `target_accept=0.99`, semilla 42.
+- Ajuste con 91 semanas → evaluación en 13 de holdout → reajuste con 104.
+
+**Alternativa descartada:**
+1. Priors de canal σ = 0,5 (Brand y Apple 0,2), la propuesta inicial.
+2. Saturación Hill.
+3. Controles macro (BCE, GfK, desempleo, DAX), temperatura, Google Trends y ranking de la app.
+4. `target_accept=0.90` y `0.97`.
+
+**Por qué la descartamos:**
+1. El prior predictive check (escala del modelo: 1 = mejor semana de entrenamiento, 24.494 altas; media observada 0,76) dio una mediana simulada de 1,6 con σ = 0,5/0,2; con 0,25/0,1 queda cerca de 1. La suma de 8 efectos máximos de hasta 0,5 cada uno superaba lo plausible.
+2. Hill tiene 3 parámetros por canal; con 91 semanas la logística (2) ya queda poco informada (en el prototipo `saturation_lam` ≈ su prior).
+3. El ranking de la app es consecuencia de las altas (post-tratamiento); Google Trends puede ser generado por la propia pauta (mediador); temperatura y dummies de estación duplican la estacionalidad de Fourier; BCE y GfK solo correlacionan por la tendencia compartida (EDA Q4) y competirían con `trend`; el DAX no tiene un camino causal claro.
+4. Con 0,90 el prototipo tuvo 8 divergencias sobre 4.000 muestras. Con 0,97 el ajuste de 91 semanas quedó en cero, pero el de 104 tuvo 1. Con 0,99 el de 104 mantiene 1 divergencia (0,025%), en una sola cadena y sin ningún parámetro de canal fuera de los percentiles 3–97: es aislada, no un embudo sistemático. Se acepta en el modelo base con r-hat 1,003 y ESS > 1.600, y se revisa en T8.
+
+**Resultados:** MAPE de entrenamiento 8,5% (R² 0,52), MAPE de holdout 11,7%, modelo de 104 semanas 8,7%. Los medios explican ~36% de las altas. La posterior de `saturation_beta` de Brand y Apple Search es igual al prior (relación de desvíos posterior/prior 0,93 y 0,97, contra 0,39–0,61 en el resto): su atribución (~7% cada uno) sale del prior. `adstock_alpha` queda cerca de su prior (medias 0,23–0,42 vs 0,25).
+
+**Conclusión:** Los controles se eligen por su rol causal (confusor sí; mediador o consecuencia no). Todo prior se valida con un prior predictive check antes de ajustar, y se corrige ahí, nunca después de ver el ajuste. Los controles no se escalan automáticamente: llevarlos a la escala 0–1.
+
+**Código afectado:** `03_notebooks/03_MMM_Base.ipynb`; `06_resultados/modelado/` (figuras T6_01–T6_06, métricas y contribuciones). Los modelos no se guardan: el entorno no tiene backend NetCDF (`h5netcdf`/`netCDF4`); con la misma semilla, el reajuste es reproducible.
+
+---
