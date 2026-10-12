@@ -239,3 +239,34 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `02_datos/01_Originales/experimento_brand_off_2023.csv` (gitignored, `*.csv`); `99_otros/ground_truth_SELLADO/laboratorio/lab_brand_go_dark.py`.
 
 ---
+
+## DEC-014: Efecto de Brand con una serie de tiempo interrumpida hecha en PyMC
+
+**Área:** evaluacion | **Fase:** T7 | **Fecha:** 2026-10-12 | **Estado:** Vigente
+
+**Decisión:** El efecto del go-dark de Brand (DEC-013) se estima en `03_notebooks/04_Lift_Test_Brand.ipynb` con una regresión bayesiana en PyMC 6.3.2:
+- Entrenamiento en las 104 semanas, con Brand prendido.
+- Variables: `trend` (= `time_index`/103), `sin52`, `cos52`, armónico semestral, 7 dummies de eventos y los otros 7 canales divididos por su máximo.
+- Priors: intercepto `Normal(0,6; 0,3)`, coeficientes `Normal(0; 0,3)`, ruido `HalfNormal(0,2)`, en escala de la mejor semana.
+- Proyección a las 8 semanas de 2023: efecto = contrafactual − observado.
+- Brand no entra como variable: al estar siempre prendido, su aporte queda en la base del modelo, así que la proyección representa "Brand como siempre".
+- Efecto principal: semanas 2 a 8. Tabla para la T8: `x` = 23.204 (gasto medio de las últimas 13 semanas), `delta_x` = −23.204, `delta_y` = −4.542, `sigma` = 1.463.
+
+**Alternativa descartada:** CausalPy (`InterruptedTimeSeries`) en este entorno o en un entorno aparte; usar las 8 semanas como efecto principal.
+
+**Por qué la descartamos:** Instalar CausalPy 0.9.0 en `mmm_argentina` bajaría pymc 6.3.2 → 5.28.5, pytensor 3.3.3 → 2.38.3 y arviz 1.3 → 0.23 (verificado con `pip install --dry-run`), y rompería PyMC-Marketing 1.2.0. El entorno aparte se descartó por decisión del usuario: el método a mano es el mismo que aplica CausalPy y deja visible cada pieza. La semana 1 todavía recibe el arrastre de diciembre: su efecto es −1.058 (intervalo de −5.381 a +3.255). Incluirla baja el promedio a 3.842 y mezcla la transición con el efecto estable que compara `add_lift_test_measurements` (curva de saturación en `x` vs `x + delta_x`).
+
+**Evidencia:**
+- Placebo (entrenar 0–95, predecir 96–103, sin intervención): −1.061 altas por semana, 90% de −3.640 a +1.531.
+- Experimento: r-hat máximo 1,004, ESS > 1.800, 0 divergencias.
+- Efecto en semanas 2–8: 4.542 por semana (90% de 2.171 a 6.972; desvío 1.463), 17,2% del contrafactual, 196 altas por cada 1.000 € semanales.
+- Con las 8 semanas: 3.842 (de 1.588 a 6.142).
+- El MMM base atribuía a Brand 1.392 por semana (de 88 a 3.771): el experimento da 3,3 veces más.
+
+**Conclusión:** Validar todo estimador contrafactual con una prueba placebo antes de leer el efecto. Cuando dos dependencias no conviven, resolver el método con las herramientas del entorno o aislarlo; nunca degradar el entorno principal. El experimento corrige el prior conservador de un canal que siempre está prendido.
+
+**Límites:** una sola serie, sin grupo de control; el contrafactual extrapola tendencia y estacionalidad aprendidas con dos eneros; los otros canales entran de forma lineal.
+
+**Código afectado:** `03_notebooks/04_Lift_Test_Brand.ipynb`; `06_resultados/experimento/` (figuras T7_01–T7_03, `lift_test_brand.csv` y `T7_weekly_effect.csv`, gitignored).
+
+---

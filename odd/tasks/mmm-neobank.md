@@ -59,13 +59,16 @@ estimates can be checked against known ground truth (parameter recovery).
             Holdout (13w): MAPE 11.7%. Full fit (104w): r-hat 1.003, ESS > 1600, 1 isolated divergence (accepted, DEC-012); MAPE 8.7%.
             Brand/Apple saturation_beta posterior = prior (sd ratio 0.93/0.97); adstock_alpha ~ prior. Media ~36% of KPI.
             Models not saved (no NetCDF backend); T8 refits with seed 42.
-- [ ] T7 Simulated go-dark lift test for one channel; estimate lift with CausalPy. Route: inline.
+- [x] T7 Simulated go-dark lift test for one channel; estimate lift with CausalPy. Route: inline.
       - [x] T7.0 Blind lab (delegated subagent, sealed-folder script) simulated Brand go-dark for 8 new weeks
             (2023-01-02..2023-02-20). Output 02_datos/01_Originales/experimento_brand_off_2023.csv (8 rows, 31 cols,
             brand = 0). 104-week regeneration matches original exactly. DEC-013.
-      - [ ] T7.1 Decide where CausalPy runs: installing CausalPy 0.9.0 in mmm_argentina would downgrade pymc 6.3.2 -> 5.28.5
-            and pytensor 3 -> 2.38 (breaks T6). Waiting for user decision.
-      - [ ] T7.2 Estimate Brand lift (delta_y, sigma) and build the lift-test table for add_lift_test_measurements.
+      - [x] T7.1 User chose option 2: no CausalPy (0.9.0 would downgrade pymc 6.3.2 -> 5.28.5); hand-made ITS in PyMC. DEC-014.
+      - [x] T7.2 Notebook 03_notebooks/04_Lift_Test_Brand.ipynb (26 cells, executed, 0 errors, 3 figures in 06_resultados/experimento/figs).
+            Evidence: placebo (fit 0-95, predict 96-103) -1,061/week, 90% [-3,640, 1,531]. Experiment fit r-hat 1.004, ESS > 1,800, 0 div.
+            Brand effect weeks 2-8: 4,542 KYC/week, 90% [2,171, 6,972], 17.2% of counterfactual; weeks 1-8: 3,842.
+            MMM base said 1,392/week (3.3x lower). Lift table: x 23,204, delta_x -23,204, delta_y -4,542, sigma 1,463
+            -> 06_resultados/experimento/lift_test_brand.csv (gitignored; rerun notebook 04 to regenerate).
 - [ ] T8 Calibrated MMM (`add_lift_test_measurements`); unseal ground truth; compare recovery
       baseline vs calibrated. Route: inline.
 - [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
@@ -82,4 +85,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T7.1: decide where CausalPy runs (separate env vs PyMC-only estimate), then estimate Brand lift.
+T8: calibrated MMM with add_lift_test_measurements (lift_test_brand.csv), then unseal ground truth and compare base vs calibrated.
