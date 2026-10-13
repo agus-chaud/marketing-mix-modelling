@@ -92,7 +92,15 @@ estimates can be checked against known ground truth (parameter recovery).
       - [x] T8.5 Final table (notebook 05 section 12, T8_truth_vs_models.csv) + chart T8_06; README findings/results/structure
             updated (truncated Brand/Apple bullet fixed); EDA_report hypotheses -> Estado tras T8 (H1 partial, H2 confirmed by
             truth not model, H3 confirmed, H4 rejected for temperature, H5 confirmed).
-- [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
+- [ ] T9 Budget reallocation + insight report for non-technical stakeholders. Route: inline.
+      - [x] T9.1 Verified pymc-marketing 1.2.0 optimizer: mmm.budget_optimizer(start, end, budgets_to_optimize) ->
+            allocate_budget(total_budget, budget_bounds); total_budget is WEEKLY spend (repeated per period); bounds dict
+            needs every channel (tv (0,0)). Probe: SLSQP success, sum preserved. Plan approved: last-13-week weekly budget,
+            7 EUR channels, +/-30%, TV out, baseline MMM (DEC-018), pre-register then grade with truth. DEC-019.
+      - [ ] T9.2 Notebook 03_notebooks/06_Presupuesto.ipynb part 1: refit baseline, recommendation, model-promised gain;
+            commit recommendation (pre-registration) before truth.
+      - [ ] T9.3 Part 2: true gain of the recommendation and truth-optimal reallocation under the same limits.
+      - [ ] T9.4 Stakeholder report (plain language) + README, decisions, lessons, EDA/task docs.
 - [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
 - [ ] T11 Second MMM with `first_deposit` as target: which channels bring customers who deposit (compare channel ranking vs T6/T8).
 

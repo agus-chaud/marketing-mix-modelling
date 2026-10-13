@@ -25,6 +25,7 @@ los dos archivos.
 | DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
 | DEC-010 | modelado | Holdout temporal: últimas 13 semanas (1 trimestre, 12,5%); tendencia explícita `time_index` |
 | DEC-011 | setup | Sin g++: PyTensor 3.3.3 compila con Numba; el entorno se usa siempre activado (MKL necesita `Library\bin` en el PATH) |
+| DEC-019 | optimizacion | Reparto del mismo presupuesto semanal (últimas 13 semanas) entre 7 canales en euros, ±30% por canal, TV fuera; recomendación pre-registrada y contrastada con la verdad |
 | DEC-018 | optimizacion | La reasignación de presupuesto (T9) usa el MMM base, con advertencia explícita sobre Meta, TV y Apple Search |
 | DEC-017 | evaluacion | Ground truth: verdad por canal y efecto real de Brand con el script del laboratorio; veredicto con la regla pre-registrada (gana el MMM base) |
 | DEC-016 | modelado | MMM calibrado solo con el lift test de Brand (`add_lift_test_measurements`), sin sumar las 8 semanas del experimento como datos |
@@ -84,5 +85,7 @@ los dos archivos.
 **DEC-017 — Evaluación contra la verdad con la regla pre-registrada.** La contribución verdadera de cada canal y el efecto real del go-dark se calculan con el script del laboratorio (Brand prendido vs apagado en las mismas semanas); las estimaciones se leen del commit del pre-registro (`acc8d9c`). Resultado: el efecto real de Brand es 1.258 altas por semana; la T7 estimó 4.542 (3,6 veces más, fuera de su intervalo del 90%). El MMM base gana: empate 4 a 4 en canales y menor error medio (45% contra 59%); en Brand, 16% de error contra 134%. **Por qué:** comparar contribuciones, no parámetros (Hill vs logística), y no cambiar la regla después de ver la verdad. **Regla:** un experimento es otra estimación con su propio sesgo; antes de calibrar, medir qué sesgo podría detectar el placebo.
 
 **DEC-018 — La T9 usa el MMM base.** El presupuesto se reasigna con el modelo base (DEC-012), no con el calibrado. **Por qué:** contra la verdad, el base tiene menor error medio por canal (45% contra 59%) y el calibrado hereda el sesgo del experimento en Brand (134% de error contra 16%). **Regla:** toda recomendación de la T9 aclara que Meta y TV están subestimados (−71%) y Apple Search sobrestimado (~+99%) en este modelo.
+
+**DEC-019 — Cómo se optimiza el presupuesto.** Se reparte el mismo gasto semanal (promedio de las últimas 13 semanas) entre los 7 canales medidos en euros, para una ventana de 13 semanas, con `mmm.budget_optimizer(...).allocate_budget(...)`. Cada canal puede moverse ±30% de su gasto actual; TV queda fuera porque se mide en GRP y no hay costo por punto. La recomendación se commitea antes de evaluarla con el script generador. **Por qué:** fuera del rango de gasto observado, el modelo extrapola; y los errores conocidos (DEC-017) hacen riesgosos los cambios grandes. **Regla:** optimizar con límites cerca de lo observado y medir la recomendación contra la realidad, no contra el propio modelo.
 
 ---

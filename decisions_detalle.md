@@ -360,3 +360,23 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** T9 (por crear).
 
 ---
+
+## DEC-019: Cómo se optimiza el presupuesto
+
+**Área:** optimización | **Fase:** T9 | **Fecha:** 2026-10-13 | **Estado:** Vigente
+
+**Decisión:**
+- API verificada en el código instalado de pymc-marketing 1.2.0: `mmm.budget_optimizer(start_date, end_date, budgets_to_optimize=mask)` y `.allocate_budget(total_budget, budget_bounds)`. `BudgetOptimizerWrapper` está deprecado.
+- `total_budget` es el gasto de **una semana**: el optimizador repite el reparto en cada semana de la ventana (`optimization_variables.py`, `expand_dims` sobre la fecha).
+- Presupuesto: gasto semanal promedio de las últimas 13 semanas en los 7 canales en euros. Ventana: 13 semanas (2023-01-02 a 2023-03-27).
+- Límites: ±30% del gasto actual por canal. TV fuera del reparto (máscara `False` y límites (0, 0), que la API exige igual).
+- Modelo: MMM base con 104 semanas (DEC-012, DEC-018).
+- Evaluación: la recomendación y la ganancia que promete el modelo se commitean primero; después se calcula la ganancia real con el script generador (curvas Hill verdaderas, gasto constante).
+
+**Alternativa descartada:** límites amplios (de 0 al presupuesto total por canal); incluir TV con un costo por punto inventado; evaluar la recomendación solo con el propio modelo.
+
+**Por qué la descartamos:** con límites amplios, el optimizador lleva canales a gastos que el modelo nunca vio; inventar el costo de TV mezclaría GRP con euros; medir con el mismo modelo que recomienda siempre da ganancia positiva.
+
+**Código afectado:** `03_notebooks/06_Presupuesto.ipynb`; `06_resultados/presupuesto/`.
+
+---
