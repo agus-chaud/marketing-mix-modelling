@@ -82,7 +82,9 @@ estimates can be checked against known ground truth (parameter recovery).
             Brand go-dark effect: base 1,438 [92, 3,885], calibrated 2,884 [735, 5,109], experiment 4,542 [2,171, 6,972].
             Brand beta sd ratio 0.92 (posterior shifted, not narrowed). Brand +147k KYC over 104w; other channels -19k;
             non-media share 63.5% -> 57.1%.
-      - [ ] T8.3 Pre-registration: commit both models' channel contributions and Brand effect before unsealing.
+      - [x] T8.3 Pre-registration: 06_resultados/calibracion/T8_preregistro.md (+ force-added T8_contribution_by_channel.csv,
+            T8_brand_comparison.csv) committed before unsealing; evaluation rules fixed in advance (relative error and
+            90% coverage per channel on contributions/ROAS, winner by channel count, Brand vs lab true effect).
       - [ ] T8.4 (needs user OK) Unseal ground truth; true Brand effect in the 2023 experiment via the lab script.
       - [ ] T8.5 Final table truth vs base vs calibrated by channel + chart; README and EDA_report updates.
 - [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
