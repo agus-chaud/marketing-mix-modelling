@@ -59,7 +59,7 @@ flowchart LR
 | Pre-registro antes de abrir la verdad | Estimaciones y regla de evaluación commiteadas; el reajuste las reproduce con diferencia 0 | 017 |
 | Experimento fuera del período, con laboratorio ciego | Dentro del período se podría restar con el mismo ruido; la regeneración del laboratorio coincide (diferencia 0) | 013 |
 
-Índice completo: [`decisions.md`](decisions.md) (DEC-001 a DEC-017).
+Índice completo: [`decisions.md`](decisions.md) (DEC-001 a DEC-018).
 
 ## Resultados
 
@@ -113,6 +113,7 @@ dbt/             staging, mart y tests
 - Los datos son simulados: validan el método, no un negocio real.
 - Con 104 semanas no se identifican el arrastre ni los canales siempre prendidos.
 - El experimento es una sola serie, sin grupo de control: su contrafactual se sesgó y la prueba placebo era demasiado ancha para detectarlo.
+- La especificación base subestima Meta y TV (−71%) y sobrestima Apple Search (+99%); la verdad queda fuera del intervalo del 90% en Meta y TV.
 - `tv_grp` está en GRP y necesita un costo por punto para calcular su ROI.
 
-**Próximos pasos:** T9 reasignación de presupuesto · T10 CI con `dbt build` · T11 MMM sobre `first_deposit`.
+**Próximos pasos:** T9 reasignación de presupuesto con el MMM base (DEC-018) · T10 CI con `dbt build` · T11 MMM sobre `first_deposit`.

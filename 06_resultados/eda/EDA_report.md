@@ -175,4 +175,4 @@ Todas tienen nivel de evidencia **exploratoria**: surgen de correlaciones y grá
 | Excluir variables post-tratamiento y proxies de tendencia | `first_deposit`, `mau_delta`, `referral_count` | T5 | Hecho (DEC-009) |
 | Elegir controles por lógica causal, no por correlación cruda | controles macro | T6 | Hecho: 7 controles; macro, temperatura, Google Trends y ranking de la app fuera (DEC-012) |
 | Definir semanas de validación (las finales de 2022 son las más altas de la serie) | `week_start` | antes de T6 | Hecho: holdout de 13 semanas, MAPE 11,7% (DEC-010) |
-| Candidato a lift test: canal siempre prendido (Brand o Apple Search) | `google_brand_spend`, `apple_search_spend` | T7 | Hecho para Brand (T7, DEC-013/DEC-014): apagado 8 semanas, efecto 4.542 altas/semana, 3,3 veces lo que estimaba el MMM base |
+| Candidato a lift test: canal siempre prendido (Brand o Apple Search) | `google_brand_spend`, `apple_search_spend` | T7 | Hecho para Brand (T7, DEC-013/DEC-014): apagado 8 semanas, efecto 4.542 altas/semana, 3,3 veces lo que estimaba el MMM base. Contra la verdad (T8, DEC-017): el efecto real es 1.258; el experimento estaba sesgado |

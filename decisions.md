@@ -17,7 +17,7 @@ los dos archivos.
 | DEC-001 | transversal | Dataset neobank-de-mmm: 104 semanas, 8 canales, ground truth en el script generador |
 | DEC-002 | transversal | DuckDB + dbt para preparar datos; Python (PyMC-Marketing) solo para modelar |
 | DEC-003 | transversal | Pipeline ds-* adaptado: sin ds-07/ds-08, ds-09 reemplazado por PyMC-Marketing |
-| DEC-004 | evaluacion | Ground truth sellado hasta T8 |
+| DEC-004 | evaluacion | Ground truth sellado hasta T8 (abierto tras el pre-registro, DEC-017) |
 | DEC-005 | importacion | Staging sin `market` (1 valor distinto en 104 filas) |
 | DEC-006 | calidad-datos | 23 tests `error` + 1 `warn`: PASS=24 (incluye el modelo), WARN=1, ERROR=0 |
 | DEC-007 | calidad-datos | Outliers de gasto marcados con flag (7 de 104 semanas), sin corregir |
@@ -29,7 +29,7 @@ los dos archivos.
 | DEC-017 | evaluacion | Ground truth: verdad por canal y efecto real de Brand con el script del laboratorio; veredicto con la regla pre-registrada (gana el MMM base) |
 | DEC-016 | modelado | MMM calibrado solo con el lift test de Brand (`add_lift_test_measurements`), sin sumar las 8 semanas del experimento como datos |
 | DEC-015 | transversal | Documentación separada: README público (hallazgos y decisiones) y APRENDIZAJES.md personal, fuera de git |
-| DEC-014 | evaluacion | Efecto de Brand estimado a mano en PyMC (serie de tiempo interrumpida), sin CausalPy: 4.542 altas/semana |
+| DEC-014 | evaluacion | Efecto de Brand estimado a mano en PyMC (serie de tiempo interrumpida), sin CausalPy: 4.542 altas/semana (real: 1.258, ver DEC-017) |
 | DEC-013 | evaluacion | Lift test simulado por un "laboratorio ciego": Brand apagado 8 semanas en 2023, fuera del período observado |
 | DEC-012 | modelado | MMM base: adstock geométrico (8 sem.), saturación logística, tendencia como control, 7 controles causales; priors de canal σ 0,25 (Brand y Apple 0,1) |
 
@@ -42,7 +42,8 @@ los dos archivos.
 | `numpy` mezclado: 2.4.6 por pip (pymc-marketing pide `<2.5`) sobre 2.5.3 de conda; `pip check` pasa, revisar si aparece un error de DLL | setup |
 | El `.gitignore` excluye el CSV original: decidir si se versiona para que CI pueda correr `dbt build` | transversal |
 | Pipeline de covariables argentinas: postergado porque el dataset es alemán | transversal |
-| Segundo MMM con target `first_deposit` (T11): definir si reutiliza la especificación de T8 | modelado |
+| Segundo MMM con target `first_deposit` (T11): definir si reutiliza la especificación del MMM base (DEC-012), que ganó contra la verdad | modelado |
+| Errores de la especificación base: Meta y TV −71%, Apple Search +99% (DEC-017). Revisar priors y adstock cambia DEC-012: requiere OK | modelado |
 
 ---
 
@@ -54,7 +55,7 @@ los dos archivos.
 
 **DEC-003 — Pipeline ds-* adaptado.** Se usan ds-01, ds-03/04/05 dbt, ds-documentar-decision y ds-readme; se saltean ds-07/ds-08 y ds-09 se reemplaza. **Por qué:** ds-08 es para clasificación y ds-07/ds-09 asumen scikit-learn, no un MMM bayesiano. **Regla:** nunca forzar una fase que no corresponde; registrar cuál se saltea y por qué.
 
-**DEC-004 — Ground truth sellado.** El JSON de parámetros verdaderos queda en `99_otros/ground_truth_SELLADO/` hasta T8 (excepción acotada en DEC-013: un laboratorio ciego usa el script para simular el experimento). **Por qué:** mirarlo antes sesga priors y especificación, y la validación pierde valor. **Regla:** el ground truth solo evalúa un modelo ya ajustado.
+**DEC-004 — Ground truth sellado.** El JSON de parámetros verdaderos queda en `99_otros/ground_truth_SELLADO/` hasta T8 (excepción acotada en DEC-013: un laboratorio ciego usa el script para simular el experimento). **Por qué:** mirarlo antes sesga priors y especificación, y la validación pierde valor. **Regla:** el ground truth solo evalúa un modelo ya ajustado. **Nota (T8):** se abrió el 2026-10-13, después de commitear las estimaciones (DEC-017).
 
 **DEC-005 — Staging sin `market`.** `stg_neobank__weekly` descarta `market` y renombra `weekstart` a `week_start`. **Por qué:** `market` vale "DE" en las 104 filas. **Regla:** columnas constantes se excluyen en staging, con el conteo que lo demuestra.
 
@@ -74,7 +75,7 @@ los dos archivos.
 
 **DEC-013 — Lift test con laboratorio ciego.** Un agente separado (el "laboratorio") usó el script generador para simular 8 semanas nuevas (2023-01-02 a 2023-02-20) con `google_brand_spend` = 0 y el resto "como siempre". Entregó solo esas 8 semanas observadas en `02_datos/01_Originales/experimento_brand_off_2023.csv`; su script quedó en la carpeta sellada. **Por qué:** el experimento nunca ocurrió y solo el script sabe cuánto aporta Brand. Inventar el efecto sería calibrar con un supuesto propio; esperar a T8 obligaría a ver el ground truth antes de calibrar. Las semanas son posteriores a los datos para que no se pueda restar "con Brand" menos "sin Brand" en la misma semana. Control: la regeneración de las 104 semanas originales coincide exactamente (diferencia máxima 0). **Regla:** excepción acotada a DEC-004; el analista nunca ve parámetros ni el contrafactual, solo los datos que daría un experimento real.
 
-**DEC-014 — Efecto de Brand con una regresión propia en PyMC.** El contrafactual (altas con Brand prendido) se estima con una regresión bayesiana entrenada en las 104 semanas (tendencia, estacionalidad, eventos y los otros 7 canales) y proyectada a las 8 semanas del experimento. El efecto principal usa las semanas 2 a 8: **4.542 altas por semana** (90%: 2.171 a 6.972), 17% de las altas esperadas. **Por qué:** CausalPy 0.9.0 bajaría PyMC de 6.3.2 a 5.28.5 y rompería el MMM; el método es el mismo que CausalPy usa para series interrumpidas. La semana 1 se excluye porque todavía recibe el arrastre de diciembre (efecto −1.058). Una prueba placebo en las semanas 96–103 da −1.061 (−3.640 a +1.531), sin efecto. **Regla:** validar el método con un placebo antes de leer el efecto; medir el efecto estable, no la transición, cuando se compara contra una curva de saturación.
+**DEC-014 — Efecto de Brand con una regresión propia en PyMC.** El contrafactual (altas con Brand prendido) se estima con una regresión bayesiana entrenada en las 104 semanas (tendencia, estacionalidad, eventos y los otros 7 canales) y proyectada a las 8 semanas del experimento. El efecto principal usa las semanas 2 a 8: **4.542 altas por semana** (90%: 2.171 a 6.972), 17% de las altas esperadas. **Por qué:** CausalPy 0.9.0 bajaría PyMC de 6.3.2 a 5.28.5 y rompería el MMM; el método es el mismo que CausalPy usa para series interrumpidas. La semana 1 se excluye porque todavía recibe el arrastre de diciembre (efecto −1.058). Una prueba placebo en las semanas 96–103 da −1.061 (−3.640 a +1.531), sin efecto. **Regla:** validar el método con un placebo antes de leer el efecto; medir el efecto estable, no la transición, cuando se compara contra una curva de saturación. **Nota (T8):** el efecto real era 1.258 altas por semana; la estimación quedó sesgada por un contrafactual alto (+2.098) y ruido desfavorable (+1.185). El método sigue vigente, pero su resultado no (DEC-017).
 
 **DEC-015 — README público y aprendizajes personales separados.** `README.md` (versionado) presenta hallazgos, decisiones con su evidencia y cómo reproducir, en español neutro. `APRENDIZAJES.md` (en `.gitignore`, igual que `lessons.md`) guarda el resumen para entrevistas, preguntas probables y errores propios corregidos. **Por qué:** el README es para reclutadores y entrevistadores, y cada oración tiene que aportar un dato del proyecto; la preparación personal y los errores de aprendizaje no le sirven a ese lector. **Regla:** toda cifra del README sale de un archivo del proyecto; lo personal no se versiona.
 

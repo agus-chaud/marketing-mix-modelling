@@ -104,6 +104,9 @@ estimates can be checked against known ground truth (parameter recovery).
 ## Progress
 - 2026-10-09: dataset chosen and ground truth verified via DGP script. Folder tree + git created;
   env install running.
+- 2026-10-12: T6 baseline MMM and T7 Brand go-dark lift test done.
+- 2026-10-13: T8 done. Calibrated MMM, pre-registration, ground truth unsealed: T7 biased (1,258 real vs 4,542),
+  baseline wins (DEC-017). T9 will use the baseline (DEC-018). Docs synced (README, EDA_report, decisions, lessons).
 
 ## Next step
 T9: budget reallocation with the baseline MMM (DEC-018, user choice); flag known errors (Meta/TV -71%, Apple +99%).

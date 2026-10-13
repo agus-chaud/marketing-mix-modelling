@@ -72,6 +72,8 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 
 **Conclusión:** Nunca usar el ground truth para elegir priors, controles o especificación; solo para evaluar un modelo ya ajustado.
 
+
+**Nota posterior (T8, 2026-10-13):** el ground truth se abrió con OK del usuario, después de commitear las estimaciones de los dos modelos (`acc8d9c`, DEC-017).
 ---
 
 ## DEC-005: Descartar la columna `market` en staging
@@ -266,6 +268,8 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Conclusión:** Validar todo estimador contrafactual con una prueba placebo antes de leer el efecto. Cuando dos dependencias no conviven, resolver el método con las herramientas del entorno o aislarlo; nunca degradar el entorno principal. El experimento corrige el prior conservador de un canal que siempre está prendido.
 
 **Límites:** una sola serie, sin grupo de control; el contrafactual extrapola tendencia y estacionalidad aprendidas con dos eneros; los otros canales entran de forma lineal.
+
+**Nota posterior (T8, 2026-10-13):** contra el ground truth, el efecto real de Brand en las semanas 2–8 es de 1.258 altas por semana. La estimación (4.542) lo sobrestimó 3,6 veces y la verdad quedó fuera de su intervalo del 90%. El error de 3.284 se descompone en contrafactual demasiado alto (+2.098) y ruido desfavorable (+1.185). El placebo, con un intervalo de unas ±2.600 altas, no podía detectar un sesgo de ese tamaño. La decisión de método se mantiene; el resultado queda corregido por DEC-017.
 
 **Código afectado:** `03_notebooks/04_Lift_Test_Brand.ipynb`; `06_resultados/experimento/` (figuras T7_01–T7_03, `lift_test_brand.csv` y `T7_weekly_effect.csv`, gitignored).
 
