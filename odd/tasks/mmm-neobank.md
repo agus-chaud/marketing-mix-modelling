@@ -75,8 +75,13 @@ estimates can be checked against known ground truth (parameter recovery).
             the built model); x/delta_x in EUR, delta_y/sigma in KYC (scaled internally by scalers); saturation-only
             comparison, valid because GeometricAdstock normalize=True. User chose lift test only (no experiment weeks
             as training rows). DEC-016.
-      - [ ] T8.2 Notebook 03_notebooks/05_MMM_Calibrado.ipynb: refit base and calibrated (seed 42), diagnostics,
-            13-week holdout, Brand base vs calibrated vs experiment (4,542 KYC/week).
+      - [x] T8.2 Notebook 03_notebooks/05_MMM_Calibrado.ipynb (29 cells, executed with kernel mmm_argentina, 0 errors,
+            4 figures in 06_resultados/calibracion/figs, 4 CSVs T8_*). Builder: scratchpad build_nb05.py.
+            Evidence: 91w fits r-hat 1.003/1.004, ESS > 1,580, 0 div; 104w fits r-hat 1.003, ESS > 1,430, div 1 (base, same as T6)/0.
+            Holdout MAPE 11.7% both (calibration does not hurt prediction). Base reproduces T6 exactly (Brand 1,392/week).
+            Brand go-dark effect: base 1,438 [92, 3,885], calibrated 2,884 [735, 5,109], experiment 4,542 [2,171, 6,972].
+            Brand beta sd ratio 0.92 (posterior shifted, not narrowed). Brand +147k KYC over 104w; other channels -19k;
+            non-media share 63.5% -> 57.1%.
       - [ ] T8.3 Pre-registration: commit both models' channel contributions and Brand effect before unsealing.
       - [ ] T8.4 (needs user OK) Unseal ground truth; true Brand effect in the 2023 experiment via the lab script.
       - [ ] T8.5 Final table truth vs base vs calibrated by channel + chart; README and EDA_report updates.
