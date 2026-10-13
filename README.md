@@ -9,6 +9,7 @@ Diccionario: [`01_Documentos/neobank_de_glossary.md`](01_Documentos/neobank_de_g
 - **El experimento go-dark sobrestimó a Google Brand 3,6 veces**: estimó 4.542 altas por semana y el efecto real es de 1.258. El contrafactual salió 2.098 altas más alto y el ruido sumó 1.185.
 - **Calibrar con ese experimento empeoró a Brand**: el error de su contribución pasó del 16% (base) al 134% (calibrado).
 - **Los dos modelos predicen igual** (MAPE 11,7% en un holdout de 13 semanas), aunque atribuyen distinto: el error de predicción no sirve para elegir la atribución.
+- **Reasignar el mismo presupuesto suma 227 altas por semana en la realidad** (de Google Generic hacia TikTok, UAC y OOH). El modelo prometía 646: la dirección fue correcta, el tamaño, optimista.
 - **Brand y Apple Search no se pueden medir con datos observacionales**: están siempre prendidos y casi planos, así que su efecto sale del prior.
 
 ## Problema y enfoque
@@ -39,6 +40,7 @@ flowchart LR
 | T6 MMM base | Ajuste con 91 semanas, evaluación en 13, reajuste con 104 |
 | T7 Experimento | Go-dark simulado por un laboratorio ciego; efecto estimado en PyMC |
 | T8 Calibración y verdad | Mismo MMM con y sin lift test; estimaciones pre-registradas antes de abrir el ground truth |
+| T9 Presupuesto | Optimizador de PyMC-Marketing con ±30% por canal; recomendación pre-registrada y medida con la verdad ([informe](06_resultados/presupuesto/informe_presupuesto.md)) |
 
 ## Errores comunes evitados
 
@@ -56,10 +58,11 @@ flowchart LR
 | Controles escalados a mano | PyMC-Marketing no escala controles: `trend` = `time_index`/103 | 012 |
 | Divergencias analizadas | 8 → 0 subiendo `target_accept`; 1 aislada en 104 semanas, sin parámetros extremos | 012 |
 | Calibración con una sola diferencia | Mismo modelo y semilla; el lift test no se suma también como datos (doble conteo) | 016 |
+| Optimización con límites | ±30% por canal y TV fuera (GRP sin costo por punto): el modelo no extrapola lejos de lo observado | 019 |
 | Pre-registro antes de abrir la verdad | Estimaciones y regla de evaluación commiteadas; el reajuste las reproduce con diferencia 0 | 017 |
 | Experimento fuera del período, con laboratorio ciego | Dentro del período se podría restar con el mismo ruido; la regeneración del laboratorio coincide (diferencia 0) | 013 |
 
-Índice completo: [`decisions.md`](decisions.md) (DEC-001 a DEC-018).
+Índice completo: [`decisions.md`](decisions.md) (DEC-001 a DEC-020).
 
 ## Resultados
 
@@ -72,9 +75,10 @@ flowchart LR
 | Experimento | Brand: 4.542 altas por semana; real 1.258 | Sesgado: contrafactual alto y ruido desfavorable |
 | Calibración | Brand: 1.438 → 2.884 altas por semana; MAPE igual | El MMM sigue al experimento, también en su error |
 | Verdad por canal | Error medio 45% (base) y 59% (calibrado); verdad dentro del 90% en 6 de 8 | Meta y TV subestimados 71%, Apple sobrestimado al doble |
+| Presupuesto | Prometido +646 altas/semana (90%: 41–1.264); real +227; máximo posible +314 | Captura el 72% del techo: acierta el orden del próximo euro en los extremos |
 
 Figuras: [modelo](06_resultados/modelado/figs/) · [experimento](06_resultados/experimento/figs/) ·
-[calibración y verdad](06_resultados/calibracion/figs/) ·
+[calibración y verdad](06_resultados/calibracion/figs/) · [presupuesto](06_resultados/presupuesto/figs/) ·
 [EDA](06_resultados/eda/figs/)
 
 ## Estructura
@@ -82,7 +86,7 @@ Figuras: [modelo](06_resultados/modelado/figs/) · [experimento](06_resultados/e
 ```
 01_Documentos/   glosario y descripción del dataset
 02_datos/        crudos (no versionados) y mmm.duckdb
-03_notebooks/    01 carga y calidad · 02 EDA · 03 MMM base · 04 lift test · 05 calibración y verdad
+03_notebooks/    01 carga y calidad · 02 EDA · 03 MMM base · 04 lift test · 05 calibración y verdad · 06 presupuesto
 06_resultados/   informes y figuras
 analysis/sql/    consultas de importación, calidad y EDA
 dbt/             staging, mart y tests
@@ -106,7 +110,7 @@ dbt/             staging, mart y tests
    ```bash
    dbt build --project-dir dbt --profiles-dir dbt
    ```
-4. Correr los notebooks `01` a `05` en orden. El 04 necesita `experimento_brand_off_2023.csv`
+4. Correr los notebooks `01` a `06` en orden. El 04 necesita `experimento_brand_off_2023.csv`
    (DEC-013); el 05 tarda unos 15 minutos (4 ajustes MCMC).
 
 ## Limitaciones y próximos pasos
@@ -116,4 +120,4 @@ dbt/             staging, mart y tests
 - La especificación base subestima Meta y TV (−71%) y sobrestima Apple Search (+99%); la verdad queda fuera del intervalo del 90% en Meta y TV.
 - `tv_grp` está en GRP y necesita un costo por punto para calcular su ROI.
 
-**Próximos pasos:** T9 reasignación de presupuesto con el MMM base (DEC-018) · T10 CI con `dbt build` · T11 MMM sobre `first_deposit`.
+**Próximos pasos:** T10 CI con `dbt build` · T11 MMM sobre `first_deposit`.

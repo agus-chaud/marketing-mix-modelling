@@ -380,3 +380,28 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `03_notebooks/06_Presupuesto.ipynb`; `06_resultados/presupuesto/`.
 
 ---
+
+## DEC-020: La recomendación de presupuesto y su resultado real
+
+**Área:** optimización | **Fase:** T9 | **Fecha:** 2026-10-13 | **Estado:** Vigente
+
+**Decisión:** La recomendación del MMM base, pre-registrada en `9cedff1` (`06_resultados/presupuesto/T9_preregistro.md`), se evalúa con las curvas verdaderas (adstock normalizado + Hill, gasto constante) y se compara con el mejor reparto posible usando la verdad con las mismas reglas (SLSQP, ±30%, mismo presupuesto, TV fuera).
+
+**Resultados:**
+- Presupuesto: 140.964 € por semana. Reparto recomendado: Generic 56.050 → 39.235 (−30%); Brand, UAC, Apple Search, TikTok y OOH +30%; Meta −1%.
+- Ganancia prometida: +646 altas por semana (90%: +41 a +1.264; 96% de probabilidad de ganar). Ganancia real: **+227**, dentro del intervalo. Máximo posible: +314 (la recomendación captura el 72%).
+- Por canal (real): Generic −466, UAC +223, Brand +163, Apple +117, TikTok +113, OOH +91, Meta −14.
+- Altas por cada 1.000 € extra (modelo / verdad): TikTok 188/151, UAC 98/66, OOH 49/49, Apple 49/36, Brand 26/28, Meta 17/38, Generic 11/23. El modelo acierta el primero, el segundo y el último del ranking.
+- Reparto ideal con la verdad: Meta +23%, Apple +16%, Brand −4%, Generic −25%, UAC, TikTok y OOH +30%.
+
+**Alternativa descartada:** comunicar la ganancia prometida (+646) como resultado esperado.
+
+**Por qué la descartamos:** la verdad dio menos de la mitad. El modelo sobrestima el rendimiento de los canales chicos con curva empinada y su centro es optimista; el rango sí contuvo la verdad.
+
+**Conclusión:** un MMM con errores de atribución grandes (DEC-017) puede dar una buena dirección de reparto si ordena bien el rendimiento del próximo euro. El tamaño de la ganancia se comunica como rango y se valida con un experimento por regiones.
+
+**Expectativa pre-registrada:** "ganancia real menor que la prometida y posiblemente negativa". Se cumplió la primera parte; no fue negativa, porque Apple Search tiene presupuesto chico y su error pesa poco.
+
+**Código afectado:** `03_notebooks/06_Presupuesto.ipynb` (secciones 6–9); `06_resultados/presupuesto/` (`informe_presupuesto.md`, figuras `T9_01`–`T9_04`, `T9_*.csv`).
+
+---

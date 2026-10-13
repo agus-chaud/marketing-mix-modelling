@@ -25,6 +25,7 @@ los dos archivos.
 | DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
 | DEC-010 | modelado | Holdout temporal: últimas 13 semanas (1 trimestre, 12,5%); tendencia explícita `time_index` |
 | DEC-011 | setup | Sin g++: PyTensor 3.3.3 compila con Numba; el entorno se usa siempre activado (MKL necesita `Library\bin` en el PATH) |
+| DEC-020 | optimizacion | Recomendación de presupuesto: de Google Generic hacia TikTok, UAC y OOH; ganancia real +227 altas/semana (prometía +646) |
 | DEC-019 | optimizacion | Reparto del mismo presupuesto semanal (últimas 13 semanas) entre 7 canales en euros, ±30% por canal, TV fuera; recomendación pre-registrada y contrastada con la verdad |
 | DEC-018 | optimizacion | La reasignación de presupuesto (T9) usa el MMM base, con advertencia explícita sobre Meta, TV y Apple Search |
 | DEC-017 | evaluacion | Ground truth: verdad por canal y efecto real de Brand con el script del laboratorio; veredicto con la regla pre-registrada (gana el MMM base) |
@@ -87,5 +88,7 @@ los dos archivos.
 **DEC-018 — La T9 usa el MMM base.** El presupuesto se reasigna con el modelo base (DEC-012), no con el calibrado. **Por qué:** contra la verdad, el base tiene menor error medio por canal (45% contra 59%) y el calibrado hereda el sesgo del experimento en Brand (134% de error contra 16%). **Regla:** toda recomendación de la T9 aclara que Meta y TV están subestimados (−71%) y Apple Search sobrestimado (~+99%) en este modelo.
 
 **DEC-019 — Cómo se optimiza el presupuesto.** Se reparte el mismo gasto semanal (promedio de las últimas 13 semanas) entre los 7 canales medidos en euros, para una ventana de 13 semanas, con `mmm.budget_optimizer(...).allocate_budget(...)`. Cada canal puede moverse ±30% de su gasto actual; TV queda fuera porque se mide en GRP y no hay costo por punto. La recomendación se commitea antes de evaluarla con el script generador. **Por qué:** fuera del rango de gasto observado, el modelo extrapola; y los errores conocidos (DEC-017) hacen riesgosos los cambios grandes. **Regla:** optimizar con límites cerca de lo observado y medir la recomendación contra la realidad, no contra el propio modelo.
+
+**DEC-020 — La recomendación de presupuesto y su resultado real.** El MMM base recomienda Google Generic −30% y Brand, UAC, Apple Search, TikTok y OOH +30% (Meta −1%), con el mismo gasto semanal. Prometía +646 altas por semana (90%: +41 a +1.264); con las curvas verdaderas gana **+227** (dentro del intervalo), el 72% del máximo posible con las mismas reglas (+314). **Por qué funciona:** el optimizador depende del rendimiento del próximo euro, y el modelo ordenó bien los extremos (TikTok y UAC arriba, Generic abajo); falló en Meta (17 contra 38 altas por cada 1.000 €) y Apple (49 contra 36). **Regla:** comunicar la dirección del cambio y la ganancia como rango; no subir Brand ni Apple sin experimento; no recortar Meta.
 
 ---

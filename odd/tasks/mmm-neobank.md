@@ -92,7 +92,7 @@ estimates can be checked against known ground truth (parameter recovery).
       - [x] T8.5 Final table (notebook 05 section 12, T8_truth_vs_models.csv) + chart T8_06; README findings/results/structure
             updated (truncated Brand/Apple bullet fixed); EDA_report hypotheses -> Estado tras T8 (H1 partial, H2 confirmed by
             truth not model, H3 confirmed, H4 rejected for temperature, H5 confirmed).
-- [ ] T9 Budget reallocation + insight report for non-technical stakeholders. Route: inline.
+- [x] T9 Budget reallocation + insight report for non-technical stakeholders. Route: inline.
       - [x] T9.1 Verified pymc-marketing 1.2.0 optimizer: mmm.budget_optimizer(start, end, budgets_to_optimize) ->
             allocate_budget(total_budget, budget_bounds); total_budget is WEEKLY spend (repeated per period); bounds dict
             needs every channel (tv (0,0)). Probe: SLSQP success, sum preserved. Plan approved: last-13-week weekly budget,
@@ -100,8 +100,12 @@ estimates can be checked against known ground truth (parameter recovery).
       - [x] T9.2 Notebook 03_notebooks/06_Presupuesto.ipynb part 1 (executed, 0 errors): baseline refit reproduces Brand 144,722
             (r-hat 1.003, 1 div as T6). Budget 140,964 EUR/week. Recommendation: generic -30%, meta -1%, brand/uac/apple/tiktok/ooh +30%.
             Model-promised gain +646 KYC/week [41, 1,264], P(gain>0)=96%. Pre-registered in 06_resultados/presupuesto/T9_preregistro.md.
-      - [ ] T9.3 Part 2: true gain of the recommendation and truth-optimal reallocation under the same limits.
-      - [ ] T9.4 Stakeholder report (plain language) + README, decisions, lessons, EDA/task docs.
+      - [x] T9.3 Notebook 06 part 2 (sections 6-9, 28 cells, re-executed, 0 errors): pre-registered plan read via git show 9cedff1
+            (matches run). Real gain +227 KYC/week (inside model 90% [41, 1,264]; promised +646). Best possible with truth +314
+            (captured 72%). Marginal per 1,000 EUR model/truth: tiktok 188/151, uac 98/66, ooh 49/49, apple 49/36, brand 26/28,
+            meta 17/38, generic 11/23. DEC-020.
+      - [x] T9.4 06_resultados/presupuesto/informe_presupuesto.md (plain language); README, decisions (DEC-019, DEC-020),
+            lessons (2 cards), APRENDIZAJES, task file updated.
 - [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
 - [ ] T11 Second MMM with `first_deposit` as target: which channels bring customers who deposit (compare channel ranking vs T6/T8).
 
@@ -114,8 +118,9 @@ estimates can be checked against known ground truth (parameter recovery).
 - 2026-10-09: dataset chosen and ground truth verified via DGP script. Folder tree + git created;
   env install running.
 - 2026-10-12: T6 baseline MMM and T7 Brand go-dark lift test done.
+- 2026-10-13: T9 done: reallocation real gain +227 KYC/week vs +646 promised (DEC-020); stakeholder report written.
 - 2026-10-13: T8 done. Calibrated MMM, pre-registration, ground truth unsealed: T7 biased (1,258 real vs 4,542),
   baseline wins (DEC-017). T9 will use the baseline (DEC-018). Docs synced (README, EDA_report, decisions, lessons).
 
 ## Next step
-T9: budget reallocation with the baseline MMM (DEC-018, user choice); flag known errors (Meta/TV -71%, Apple +99%).
+T10: GitHub Actions running `dbt build` (decide how CI gets the raw CSV, which is gitignored) + final README pass with /ds-readme.
