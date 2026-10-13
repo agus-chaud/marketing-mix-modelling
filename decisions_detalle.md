@@ -312,3 +312,31 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `03_notebooks/05_MMM_Calibrado.ipynb`.
 
 ---
+
+## DEC-017: Evaluación contra la verdad con la regla pre-registrada
+
+**Área:** evaluación | **Fase:** ground truth (T8.4–T8.5) | **Fecha:** 2026-10-13 | **Estado:** Vigente
+
+**Decisión:**
+- La verdad por canal se calcula ejecutando `99_otros/ground_truth_SELLADO/laboratorio/lab_brand_go_dark.py` en memoria (salida a un archivo temporal): adstock normalizado + Hill con los parámetros del generador. Los `beta` coinciden con `neobank_de_ground_truth.json` y la regeneración coincide con el CSV original.
+- El efecto real del go-dark se obtiene con dos versiones de las mismas semanas: Brand con el gasto que habría tenido (se conserva antes de ponerlo en cero) y Brand apagado. La resta es el efecto; base, otros canales, controles y ruido se cancelan.
+- Las estimaciones se leen con `git show acc8d9c:...`. El reajuste con la semilla 42 las reproduce con diferencia 0.
+- Se aplica sin cambios la regla de `T8_preregistro.md`: error relativo por canal, cobertura del 90%, ganador por cantidad de canales y desempate por error medio.
+
+**Resultados:**
+- Efecto real de Brand (semanas 2–8): 1.258 altas por semana. T7: 4.542 (90%: 2.171–6.972), 3,6 veces más. Error de 3.284 = contrafactual demasiado alto (+2.098) + ruido desfavorable (+1.185).
+- Efecto de apagar Brand según el MMM: base 1.438, calibrado 2.884.
+- Contribución total (104 semanas): Brand verdad 124.800, base 144.722 (16%), calibrado 291.684 (134%).
+- Canales ganados 4 a 4; error medio 44,9% (base) contra 58,7% (calibrado): **gana el base**. La verdad cae en el intervalo del 90% en 6 de 8 canales en los dos modelos.
+- Errores compartidos: Meta y TV −71% (fuera del intervalo), Apple Search +99% (base) y +89% (calibrado), Google Generic −39% y −43%.
+- Parte del KPI explicada por medios: verdad 44,5%, base 36,5%, calibrado 42,9%.
+
+**Alternativa descartada:** comparar parámetros crudos (`alpha`, `lam`, `beta`) contra los del generador; elegir un criterio nuevo después de ver la verdad (por ejemplo, el total de medios, donde el calibrado queda mejor).
+
+**Por qué la descartamos:** con formas funcionales distintas (Hill vs logística) los parámetros no significan lo mismo; cambiar el criterio después de mirar es sobreajustar la evaluación.
+
+**Conclusión:** la expectativa pre-registrada no se cumplió y se reporta así. El experimento heredó un sesgo del contrafactual que la prueba placebo, con un intervalo de unas ±2.600 altas, no podía detectar; la calibración lo trasladó al MMM.
+
+**Código afectado:** `03_notebooks/05_MMM_Calibrado.ipynb` (secciones 10–13); `06_resultados/calibracion/` (figuras `T8_05`, `T8_06`; `T8_truth_vs_models.csv`, `T8_experiment_vs_truth.csv`).
+
+---

@@ -85,7 +85,10 @@ estimates can be checked against known ground truth (parameter recovery).
       - [x] T8.3 Pre-registration: 06_resultados/calibracion/T8_preregistro.md (+ force-added T8_contribution_by_channel.csv,
             T8_brand_comparison.csv) committed before unsealing; evaluation rules fixed in advance (relative error and
             90% coverage per channel on contributions/ROAS, winner by channel count, Brand vs lab true effect).
-      - [ ] T8.4 (needs user OK) Unseal ground truth; true Brand effect in the 2023 experiment via the lab script.
+      - [x] T8.4 User OK -> unsealed. Notebook 05 Part 2 (sections 10-13, re-executed, 0 errors): pre-registered estimates
+            read via `git show acc8d9c:...`, re-run diff 0. Truth via lab script exec (temp output; BRAND_ON kept).
+            True Brand effect weeks 2-8: 1,258 KYC/week vs T7 4,542 (3.6x, outside 90%); error = counterfactual +2,098 + noise +1,185.
+            Verdict (pre-registered rule): 4-4 channels, mean error base 44.9% vs calibrated 58.7% -> base wins. Brand error 16% vs 134%. DEC-017.
       - [ ] T8.5 Final table truth vs base vs calibrated by channel + chart; README and EDA_report updates.
 - [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
 - [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
