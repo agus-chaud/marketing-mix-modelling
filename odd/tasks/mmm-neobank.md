@@ -106,4 +106,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T9: budget reallocation. Open decision for the user: which model drives it (DEC-017: base wins vs truth; calibrated inherits the biased T7 effect).
+T9: budget reallocation with the baseline MMM (DEC-018, user choice); flag known errors (Meta/TV -71%, Apple +99%).

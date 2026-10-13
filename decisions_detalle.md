@@ -340,3 +340,19 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `03_notebooks/05_MMM_Calibrado.ipynb` (secciones 10–13); `06_resultados/calibracion/` (figuras `T8_05`, `T8_06`; `T8_truth_vs_models.csv`, `T8_experiment_vs_truth.csv`).
 
 ---
+
+## DEC-018: La reasignación de presupuesto usa el MMM base
+
+**Área:** optimización | **Fase:** T9 | **Fecha:** 2026-10-13 | **Estado:** Vigente
+
+**Decisión:** La T9 (reasignación de presupuesto) parte del MMM base ajustado con 104 semanas (especificación DEC-012, semilla 42). Elegido por el usuario.
+
+**Alternativa descartada:** usar el MMM calibrado con el lift test (DEC-016).
+
+**Por qué la descartamos:** según la evaluación pre-registrada (DEC-017), el base tiene menor error medio por canal (44,9% contra 58,7%). El calibrado le atribuye a Brand más del doble de su contribución real (291.684 contra 124.800 altas), porque hereda el sesgo del experimento de la T7.
+
+**Conclusión:** el modelo para decidir es el que mejor se acercó a la verdad, no el que tiene más fuentes de información. Las recomendaciones deben advertir los errores conocidos del base: Meta y TV subestimados un 71% (la verdad queda fuera del intervalo del 90%) y Apple Search sobrestimado un 99%. Mover presupuesto hacia Apple o sacarlo de Meta y TV tiene, por lo tanto, más riesgo del que muestra el modelo.
+
+**Código afectado:** T9 (por crear).
+
+---
