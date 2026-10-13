@@ -97,8 +97,9 @@ estimates can be checked against known ground truth (parameter recovery).
             allocate_budget(total_budget, budget_bounds); total_budget is WEEKLY spend (repeated per period); bounds dict
             needs every channel (tv (0,0)). Probe: SLSQP success, sum preserved. Plan approved: last-13-week weekly budget,
             7 EUR channels, +/-30%, TV out, baseline MMM (DEC-018), pre-register then grade with truth. DEC-019.
-      - [ ] T9.2 Notebook 03_notebooks/06_Presupuesto.ipynb part 1: refit baseline, recommendation, model-promised gain;
-            commit recommendation (pre-registration) before truth.
+      - [x] T9.2 Notebook 03_notebooks/06_Presupuesto.ipynb part 1 (executed, 0 errors): baseline refit reproduces Brand 144,722
+            (r-hat 1.003, 1 div as T6). Budget 140,964 EUR/week. Recommendation: generic -30%, meta -1%, brand/uac/apple/tiktok/ooh +30%.
+            Model-promised gain +646 KYC/week [41, 1,264], P(gain>0)=96%. Pre-registered in 06_resultados/presupuesto/T9_preregistro.md.
       - [ ] T9.3 Part 2: true gain of the recommendation and truth-optimal reallocation under the same limits.
       - [ ] T9.4 Stakeholder report (plain language) + README, decisions, lessons, EDA/task docs.
 - [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
