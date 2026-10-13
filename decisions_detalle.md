@@ -288,3 +288,27 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `README.md`, `APRENDIZAJES.md`, `.gitignore`.
 
 ---
+
+## DEC-016: MMM calibrado solo con el lift test
+
+**Área:** modelado | **Fase:** calibración (T8) | **Fecha:** 2026-10-13 | **Estado:** Vigente
+
+**Decisión:** El MMM calibrado usa la misma especificación y semilla que el base (DEC-012) y agrega una sola pieza: la medición del go-dark de Brand cargada con `MMM.add_lift_test_measurements` (distribución por defecto Gamma).
+- Orden verificado en el código instalado de pymc-marketing 1.2.0 (`mmm/mmm.py`): `build_model(X, y)` → `add_lift_test_measurements(df)` → `fit(X, y)`. Sin modelo construido, `add_lift_test_measurements` lanza `RuntimeError`; `fit` reutiliza el modelo ya construido (`model_builder.py`), así que la medición no se pierde.
+- Unidades: `x` y `delta_x` en euros, `delta_y` y `sigma` en altas. La librería divide por `scalers._channel` y `scalers._target`, y compara valores absolutos.
+- La medición restringe solo la curva de saturación (sin adstock). Es válido porque `GeometricAdstock` normaliza por defecto: con gasto constante, el adstock converge al gasto semanal. Por eso el lift usa el efecto estable (semanas 2–8, DEC-014).
+
+**Alternativa descartada:** sumar además las 8 semanas del experimento (Brand = 0) como filas de entrenamiento.
+
+**Por qué la descartamos:**
+- Doble conteo: `delta_y` y `sigma` se estimaron con esas mismas semanas; usarlas dos veces angosta los intervalos sin información nueva.
+- Leakage temporal: son de 2023, posteriores al holdout de 13 semanas de 2022.
+- Comparación sucia: base y calibrado diferirían en dos cosas (lift test y datos nuevos).
+
+**Conclusión:** comparar modelos que difieren en una sola pieza. La variante con las semanas del experimento como datos queda como prueba opcional, separada.
+
+**Límite conocido:** la serie interrumpida de la T7 se entrenó con las 104 semanas, holdout incluido. El holdout del modelo calibrado recibe esa información de forma indirecta (solo a través de la curva de Brand); su MAPE puede ser levemente optimista.
+
+**Código afectado:** `03_notebooks/05_MMM_Calibrado.ipynb`.
+
+---

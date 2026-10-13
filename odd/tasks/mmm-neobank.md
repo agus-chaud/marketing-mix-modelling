@@ -71,6 +71,15 @@ estimates can be checked against known ground truth (parameter recovery).
             -> 06_resultados/experimento/lift_test_brand.csv (gitignored; rerun notebook 04 to regenerate).
 - [ ] T8 Calibrated MMM (`add_lift_test_measurements`); unseal ground truth; compare recovery
       baseline vs calibrated. Route: inline.
+      - [x] T8.1 Verified pymc-marketing 1.2.0 source: build_model -> add_lift_test_measurements -> fit (fit reuses
+            the built model); x/delta_x in EUR, delta_y/sigma in KYC (scaled internally by scalers); saturation-only
+            comparison, valid because GeometricAdstock normalize=True. User chose lift test only (no experiment weeks
+            as training rows). DEC-016.
+      - [ ] T8.2 Notebook 03_notebooks/05_MMM_Calibrado.ipynb: refit base and calibrated (seed 42), diagnostics,
+            13-week holdout, Brand base vs calibrated vs experiment (4,542 KYC/week).
+      - [ ] T8.3 Pre-registration: commit both models' channel contributions and Brand effect before unsealing.
+      - [ ] T8.4 (needs user OK) Unseal ground truth; true Brand effect in the 2023 experiment via the lab script.
+      - [ ] T8.5 Final table truth vs base vs calibrated by channel + chart; README and EDA_report updates.
 - [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
 - [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
 - [ ] T11 Second MMM with `first_deposit` as target: which channels bring customers who deposit (compare channel ranking vs T6/T8).
