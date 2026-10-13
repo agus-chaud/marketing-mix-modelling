@@ -270,3 +270,21 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `03_notebooks/04_Lift_Test_Brand.ipynb`; `06_resultados/experimento/` (figuras T7_01–T7_03, `lift_test_brand.csv` y `T7_weekly_effect.csv`, gitignored).
 
 ---
+
+## DEC-015: README público y aprendizajes personales separados
+
+**Área:** transversal | **Fase:** documentación | **Fecha:** 2026-10-12 | **Estado:** Vigente
+
+**Decisión:** Dos documentos con públicos distintos:
+- `README.md` (versionado, español neutro): hallazgos clave, problema y enfoque, tabla de decisiones con evidencia y DEC, resultados, estructura, cómo reproducir, limitaciones.
+- `APRENDIZAJES.md` (en `.gitignore`, verificado con `git check-ignore`): el proyecto en 8 líneas, trucos de SQL, dbt y PyMC, 10 preguntas probables de entrevista y errores propios corregidos. Enlaza a `lessons.md` en vez de duplicarlo.
+
+**Alternativa descartada:** un único README con secciones de aprendizaje; una primera versión larga del README (decisiones en párrafos, árbol de carpetas completo) y de APRENDIZAJES (40 preguntas).
+
+**Por qué la descartamos:** el lector del README (reclutador o entrevistador) necesita evidencia del criterio, no el proceso de estudio. Las versiones largas se recortaron a pedido del usuario: decisiones en una tabla con su porqué y su cifra, y solo las 10 preguntas más probables para un puesto de MMM.
+
+**Conclusión:** separar documentación pública y personal; en la pública, cada cifra sale de un archivo del proyecto (informes, decisiones, salidas de notebooks).
+
+**Código afectado:** `README.md`, `APRENDIZAJES.md`, `.gitignore`.
+
+---
