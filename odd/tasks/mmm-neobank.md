@@ -69,7 +69,7 @@ estimates can be checked against known ground truth (parameter recovery).
             Brand effect weeks 2-8: 4,542 KYC/week, 90% [2,171, 6,972], 17.2% of counterfactual; weeks 1-8: 3,842.
             MMM base said 1,392/week (3.3x lower). Lift table: x 23,204, delta_x -23,204, delta_y -4,542, sigma 1,463
             -> 06_resultados/experimento/lift_test_brand.csv (gitignored; rerun notebook 04 to regenerate).
-- [ ] T8 Calibrated MMM (`add_lift_test_measurements`); unseal ground truth; compare recovery
+- [x] T8 Calibrated MMM (`add_lift_test_measurements`); unseal ground truth; compare recovery
       baseline vs calibrated. Route: inline.
       - [x] T8.1 Verified pymc-marketing 1.2.0 source: build_model -> add_lift_test_measurements -> fit (fit reuses
             the built model); x/delta_x in EUR, delta_y/sigma in KYC (scaled internally by scalers); saturation-only
@@ -89,7 +89,9 @@ estimates can be checked against known ground truth (parameter recovery).
             read via `git show acc8d9c:...`, re-run diff 0. Truth via lab script exec (temp output; BRAND_ON kept).
             True Brand effect weeks 2-8: 1,258 KYC/week vs T7 4,542 (3.6x, outside 90%); error = counterfactual +2,098 + noise +1,185.
             Verdict (pre-registered rule): 4-4 channels, mean error base 44.9% vs calibrated 58.7% -> base wins. Brand error 16% vs 134%. DEC-017.
-      - [ ] T8.5 Final table truth vs base vs calibrated by channel + chart; README and EDA_report updates.
+      - [x] T8.5 Final table (notebook 05 section 12, T8_truth_vs_models.csv) + chart T8_06; README findings/results/structure
+            updated (truncated Brand/Apple bullet fixed); EDA_report hypotheses -> Estado tras T8 (H1 partial, H2 confirmed by
+            truth not model, H3 confirmed, H4 rejected for temperature, H5 confirmed).
 - [ ] T9 Budget reallocation + insight report for non-technical stakeholders.
 - [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
 - [ ] T11 Second MMM with `first_deposit` as target: which channels bring customers who deposit (compare channel ranking vs T6/T8).
@@ -104,4 +106,4 @@ estimates can be checked against known ground truth (parameter recovery).
   env install running.
 
 ## Next step
-T8: calibrated MMM with add_lift_test_measurements (lift_test_brand.csv), then unseal ground truth and compare base vs calibrated.
+T9: budget reallocation. Open decision for the user: which model drives it (DEC-017: base wins vs truth; calibrated inherits the biased T7 effect).

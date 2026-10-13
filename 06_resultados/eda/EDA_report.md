@@ -157,15 +157,15 @@ Consulta: `analysis/sql/eda/00_typing.sql`.
 
 ## Hipótesis para el modelado
 
-Todas tienen nivel de evidencia **exploratoria**: surgen de correlaciones y gráficos, no de un modelo. La columna *Estado tras T6* resume lo que mostró el MMM base (`03_notebooks/03_MMM_Base.ipynb`, DEC-012).
+Todas tienen nivel de evidencia **exploratoria**: surgen de correlaciones y gráficos, no de un modelo. La columna *Estado tras T8* resume lo que mostró el MMM base (`03_notebooks/03_MMM_Base.ipynb`, DEC-012) y su contraste con el ground truth (`03_notebooks/05_MMM_Calibrado.ipynb`, DEC-017).
 
-| ID | Hipótesis | Evidencia | Cómo se valida | Estado tras T6 |
+| ID | Hipótesis | Evidencia | Cómo se valida | Estado tras T8 |
 |---|---|---|---|---|
-| H1 | Sin tendencia explícita, el modelo sobrestima Google Brand y Apple Search | Q3 (r con tendencia 0,57 y 0,45); Q4 (r cae a −0,07 y 0,01 sin tendencia) | Modelo con y sin tendencia; contraste con ground truth en T8 | Pendiente (T8). El modelo base incluye la tendencia; Brand y Apple reciben ~7% de las altas cada uno, pero ese valor sale del prior |
-| H2 | TV, OOH y Meta tienen efecto arrastre de varias semanas | Q4 (r estable hasta rezago 2–3) | Adstock estimado por el modelo (T6) | **No se puede confirmar.** `adstock_alpha` de TV, OOH y Meta (0,23–0,31) queda casi igual al prior (0,25): los datos no lo informan |
-| H3 | Brand y Apple Search tendrán la mayor incertidumbre de ROI | Q2 (CV 0,08 y 0,12, siempre prendidos) | Ancho del intervalo posterior en T6; lift test en T7 | **Confirmada.** La posterior de su efecto es casi igual al prior (relación de anchos 0,93 y 0,97, contra 0,39–0,61 en los demás canales) |
-| H4 | Temperatura y estacionalidad explican la caída de verano | Q1 (verano −1.534); Q4 (temperatura r = −0,34 sin tendencia) | Contribución de controles en T6 | No evaluada así: la temperatura quedó fuera del modelo (DEC-012) y la caída de verano la absorbe la estacionalidad anual |
-| H5 | `referral_count` sesgaría el modelo si se incluye | Q5 (r = 0,91 con tendencia) | Opcional: ajustar con y sin la variable y comparar con ground truth | Sin cambios: la variable sigue excluida (DEC-009) |
+| H1 | Sin tendencia explícita, el modelo sobrestima Google Brand y Apple Search | Q3 (r con tendencia 0,57 y 0,45); Q4 (r cae a −0,07 y 0,01 sin tendencia) | Modelo con y sin tendencia; contraste con ground truth en T8 | **Parcial.** Con la tendencia en el modelo, Brand queda cerca de la verdad (+16%), pero Apple Search igual se sobrestima al doble (+99%). No se ajustó un modelo sin tendencia |
+| H2 | TV, OOH y Meta tienen efecto arrastre de varias semanas | Q4 (r estable hasta rezago 2–3) | Adstock estimado por el modelo (T6) | **Confirmada por la verdad, no por el modelo.** El arrastre real es largo (TV 0,88, Meta 0,65, OOH 0,55), pero `adstock_alpha` (0,23–0,31) quedó en el prior. TV y Meta terminan subestimados un 71% |
+| H3 | Brand y Apple Search tendrán la mayor incertidumbre de ROI | Q2 (CV 0,08 y 0,12, siempre prendidos) | Ancho del intervalo posterior en T6; lift test en T7 | **Confirmada.** La posterior de su efecto es casi igual al prior (relación de anchos 0,93 y 0,97, contra 0,39–0,61 en los demás canales). La verdad lo confirma: Apple Search tiene el mayor error (+99%) |
+| H4 | Temperatura y estacionalidad explican la caída de verano | Q1 (verano −1.534); Q4 (temperatura r = −0,34 sin tendencia) | Contribución de controles en T6 | **Rechazada para la temperatura.** En el generador, el verano resta 750 altas por semana en la base y la temperatura apenas −18 por desvío: la caída es estacional |
+| H5 | `referral_count` sesgaría el modelo si se incluye | Q5 (r = 0,91 con tendencia) | Opcional: ajustar con y sin la variable y comparar con ground truth | **Confirmada.** El efecto causal verdadero es casi nulo (2 altas por referido); excluirla fue correcto (DEC-009) |
 
 ## Pendientes para las fases siguientes
 

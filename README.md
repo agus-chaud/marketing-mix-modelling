@@ -5,10 +5,11 @@ Diccionario: [`01_Documentos/neobank_de_glossary.md`](01_Documentos/neobank_de_g
 
 ## Hallazgos clave
 
-- **Apagar Google Brand cuesta 4.542 altas por semana** (90%: 2.171–6.972), el 17,2% de las esperadas, medido con un go-dark de 8 semanas.
-- **El MMM sin calibrar subestimaba a Brand 3,3 veces** (1.392 altas por semana).
-- **Brand y Apple Search no se pueden medir con datos observacionales**: . Están siempre prendidos y casi planos.
-- **El MMM base predice semanas no vistas con un MAPE del 11,7%** (holdout de 13 semanas).
+- **El MMM base fue el más cercano a la verdad.** Error medio por canal del 45%, contra 59% del calibrado. Los dos ganan 4 de 8 canales; la regla se fijó antes de abrir el ground truth.
+- **El experimento go-dark sobrestimó a Google Brand 3,6 veces**: estimó 4.542 altas por semana y el efecto real es de 1.258. El contrafactual salió 2.098 altas más alto y el ruido sumó 1.185.
+- **Calibrar con ese experimento empeoró a Brand**: el error de su contribución pasó del 16% (base) al 134% (calibrado).
+- **Los dos modelos predicen igual** (MAPE 11,7% en un holdout de 13 semanas), aunque atribuyen distinto: el error de predicción no sirve para elegir la atribución.
+- **Brand y Apple Search no se pueden medir con datos observacionales**: están siempre prendidos y casi planos, así que su efecto sale del prior.
 
 ## Problema y enfoque
 Un MMM reparte las altas semanales entre canales, base y factores externos. A diferencia de la atribución multi-touch, no necesita tracking individual, mide canales offline y estima el efecto incremental. Tres riesgos principales:
@@ -18,14 +19,16 @@ Un MMM reparte las altas semanales entre canales, base y factores externos. A di
 - **Canales sin variación:** sin semanas de contraste, su efecto queda determinado por el prior.
 - **Controles que son consecuencia del KPI.**
 
-El dataset trae su script generador, así que cada estimación se puede contrastar con la verdad (T8).
+El dataset trae su script generador, así que cada estimación se puede contrastar con la verdad. La verdad quedó sellada hasta pre-registrar las estimaciones (T8).
 
 ```mermaid
 flowchart LR
     A[CSV Kaggle] --> B[DuckDB] --> C[dbt: source → staging → mart] --> D[MMM PyMC-Marketing]
     E[Go-dark de Brand<br/>8 semanas] --> F[Serie de tiempo interrumpida] --> G[Lift test]
-    G -. T8 .-> H[MMM calibrado]
-    D -. T8 .-> H
+    G --> H[MMM calibrado]
+    D --> H
+    H --> I[Comparación con la verdad]
+    D --> I
 ```
 
 | Fase | Qué se hizo |
@@ -35,6 +38,7 @@ flowchart LR
 | T5 Mart | Tendencia explícita (`time_index`) y holdout de las últimas 13 semanas |
 | T6 MMM base | Ajuste con 91 semanas, evaluación en 13, reajuste con 104 |
 | T7 Experimento | Go-dark simulado por un laboratorio ciego; efecto estimado en PyMC |
+| T8 Calibración y verdad | Mismo MMM con y sin lift test; estimaciones pre-registradas antes de abrir el ground truth |
 
 ## Errores comunes evitados
 
@@ -51,9 +55,11 @@ flowchart LR
 | Priors validados antes de ajustar | Prior predictive: 1,56 → 1,02 veces la mejor semana (la real promedio es 0,76) | 012 |
 | Controles escalados a mano | PyMC-Marketing no escala controles: `trend` = `time_index`/103 | 012 |
 | Divergencias analizadas | 8 → 0 subiendo `target_accept`; 1 aislada en 104 semanas, sin parámetros extremos | 012 |
+| Calibración con una sola diferencia | Mismo modelo y semilla; el lift test no se suma también como datos (doble conteo) | 016 |
+| Pre-registro antes de abrir la verdad | Estimaciones y regla de evaluación commiteadas; el reajuste las reproduce con diferencia 0 | 017 |
 | Experimento fuera del período, con laboratorio ciego | Dentro del período se podría restar con el mismo ruido; la regeneración del laboratorio coincide (diferencia 0) | 013 |
 
-Índice completo: [`decisions.md`](decisions.md) (DEC-001 a DEC-014).
+Índice completo: [`decisions.md`](decisions.md) (DEC-001 a DEC-017).
 
 ## Resultados
 
@@ -63,9 +69,12 @@ flowchart LR
 | Predicción | MAPE 8,5% en entrenamiento y 11,7% en holdout; R² 0,52 | Generaliza a semanas nuevas |
 | Identificación | Posterior ≈ prior en Brand, Apple y adstock (0,23–0,42 vs 0,25) | Los datos no informan esos parámetros |
 | Atribución | Los medios explican ~36% de las altas | Intervalos de 2 a 3 veces la media |
-| Experimento | Brand: 4.542 altas por semana | 3,3 veces el MMM base: hay que calibrar |
+| Experimento | Brand: 4.542 altas por semana; real 1.258 | Sesgado: contrafactual alto y ruido desfavorable |
+| Calibración | Brand: 1.438 → 2.884 altas por semana; MAPE igual | El MMM sigue al experimento, también en su error |
+| Verdad por canal | Error medio 45% (base) y 59% (calibrado); verdad dentro del 90% en 6 de 8 | Meta y TV subestimados 71%, Apple sobrestimado al doble |
 
 Figuras: [modelo](06_resultados/modelado/figs/) · [experimento](06_resultados/experimento/figs/) ·
+[calibración y verdad](06_resultados/calibracion/figs/) ·
 [EDA](06_resultados/eda/figs/)
 
 ## Estructura
@@ -73,7 +82,7 @@ Figuras: [modelo](06_resultados/modelado/figs/) · [experimento](06_resultados/e
 ```
 01_Documentos/   glosario y descripción del dataset
 02_datos/        crudos (no versionados) y mmm.duckdb
-03_notebooks/    01 carga y calidad · 02 EDA · 03 MMM base · 04 lift test
+03_notebooks/    01 carga y calidad · 02 EDA · 03 MMM base · 04 lift test · 05 calibración y verdad
 06_resultados/   informes y figuras
 analysis/sql/    consultas de importación, calidad y EDA
 dbt/             staging, mart y tests
@@ -97,13 +106,13 @@ dbt/             staging, mart y tests
    ```bash
    dbt build --project-dir dbt --profiles-dir dbt
    ```
-4. Correr los notebooks `01` a `04` en orden. El 04 necesita `experimento_brand_off_2023.csv`
-   (DEC-013).
+4. Correr los notebooks `01` a `05` en orden. El 04 necesita `experimento_brand_off_2023.csv`
+   (DEC-013); el 05 tarda unos 15 minutos (4 ajustes MCMC).
 
 ## Limitaciones y próximos pasos
 - Los datos son simulados: validan el método, no un negocio real.
 - Con 104 semanas no se identifican el arrastre ni los canales siempre prendidos.
-- El experimento es una sola serie, sin grupo de control.
+- El experimento es una sola serie, sin grupo de control: su contrafactual se sesgó y la prueba placebo era demasiado ancha para detectarlo.
 - `tv_grp` está en GRP y necesita un costo por punto para calcular su ROI.
 
-**Próximos pasos:** T8 calibrar con el lift test y comparar contra la verdad · T9 reasignación de presupuesto · T10 CI con `dbt build` · T11 MMM sobre `first_deposit`.
+**Próximos pasos:** T9 reasignación de presupuesto · T10 CI con `dbt build` · T11 MMM sobre `first_deposit`.
