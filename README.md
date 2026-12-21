@@ -1,6 +1,15 @@
-# MMM bayesiano de un neobanco: atribución de altas por canal con verdad conocida
+# ¿En qué canales conviene invertir? Marketing Mix Model de un neobanco
 
-Marketing Mix Model con PyMC-Marketing sobre 104 semanas (2021–2022) de un neobanco alemán simulado, con datos preparados en DuckDB + dbt y calibración mediante un experimento go-dark.
+**Modelo que estima cuántas altas trae cada canal de marketing y cómo repartir mejor el presupuesto.**
+
+`SQL` · `DuckDB` · `dbt` · `Python` · `PyMC-Marketing`
+
+- **Problema:** el neobanco invierte en 8 canales y no sabe cuáles generan altas de verdad.
+- **Solución:** datos preparados con DuckDB y dbt (31 tests), un modelo bayesiano y un experimento para contrastarlo.
+- **Resultado:** repartir mejor el mismo presupuesto suma 227 altas por semana, el 72% de la mejora máxima posible.
+
+Usa 104 semanas (2021–2022) de un neobanco alemán simulado, lo que permite comparar cada estimación con el valor real.
+
 Diccionario: [`01_Documentos/neobank_de_glossary.md`](01_Documentos/neobank_de_glossary.md)
 
 ## Hallazgos clave
