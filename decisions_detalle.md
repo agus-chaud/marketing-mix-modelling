@@ -405,3 +405,30 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `03_notebooks/06_Presupuesto.ipynb` (secciones 6–9); `06_resultados/presupuesto/` (`informe_presupuesto.md`, figuras `T9_01`–`T9_04`, `T9_*.csv`).
 
 ---
+
+## DEC-021: Repo reproducible y resultados con referencias
+
+**Área:** transversal | **Fase:** T10 | **Fecha:** 2026-12-31 | **Estado:** Vigente
+
+**Decisión:**
+- `04_scripts/generar_datos.py` crea `neobank_de_mmm_104w.csv` (con el generador del dataset) y `experimento_brand_off_2023.csv` (con el laboratorio de la DEC-013). No edita el generador ni imprime parámetros.
+- `requirements.in` lista las dependencias directas y `requirements.txt` fija todas las versiones.
+- GitHub Actions instala el entorno, importa PyMC-Marketing, genera los datos y corre `dbt build`.
+- La sección de parámetros verdaderos del glosario y la descripción de Kaggle pasan a `99_otros/ground_truth_SELLADO/`.
+- `03_notebooks/07_Referencias_Simples.ipynb` compara los resultados con métodos simples.
+
+**Alternativa descartada:** versionar los CSV; descargar de Kaggle en CI; borrar los parámetros del glosario sin aclararlo.
+
+**Por qué la descartamos:** el generador ya está en el repo y da los mismos datos, sin credenciales. Borrar sin aclarar escondería una falla real del sellado: los valores están en el historial desde `aa462ad`.
+
+**Alcance de la falla del sellado:** el glosario mostraba ROAS, participación, adstock y saturación por canal. Sus ROAS son de otra versión del dataset (Brand 0,049 contra 0,055 del JSON), pero el orden de los canales es casi el mismo. El único dato de esa documentación que aparece citado antes de la T8 es el ruido de ~12%, en el informe de EDA. No hay forma de probar que el resto no se haya visto.
+
+**Referencias (con la verdad ya abierta, solo para interpretar):**
+- MAPE del holdout: promedio 17,8%; últimas 13 semanas 15,3%; año anterior con crecimiento 13,9%; regresión sin medios 12,9%; MMM base 11,7%; señal verdadera 12,2%.
+- Presupuesto: MMM +227 altas por semana; recortar 30% el canal más grande, +220; reparto al azar promedio, −76; solo el 0,6% del azar llega a +227.
+
+**Conclusión:** el holdout detecta un modelo roto, pero no valida la atribución por canal.
+
+**Código afectado:** `04_scripts/generar_datos.py`, `requirements.in`, `requirements.txt`, `.github/workflows/ci.yml`, `lab_brand_go_dark.py` (ruta), glosario, README, notebook 07.
+
+---
