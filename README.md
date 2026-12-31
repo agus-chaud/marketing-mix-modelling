@@ -81,3 +81,7 @@ repite todo eso en cada pull request.
 - `tv_grp` está en GRP y necesita un costo por punto para calcular su ROI.
 
 **Próximos pasos:** evaluación en muchos datasets simulados y potencia del experimento · T11 MMM sobre `first_deposit`.
+
+## Licencia
+
+El código de este repo tiene licencia [MIT](LICENSE). El dataset [neobank-de-mmm](https://www.kaggle.com/datasets/paolobaldriga/neobank-de-mmm), de Paolo Baldriga, es CC BY-SA 4.0. Esa licencia, y no la MIT, cubre sus archivos y los que derivan de ellos: `02_datos/01_Originales/`, `01_Documentos/` y `99_otros/ground_truth_SELLADO/`.
