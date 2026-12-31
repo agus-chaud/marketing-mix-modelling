@@ -10,98 +10,31 @@
 
 Usa 104 semanas (2021–2022) de un neobanco alemán simulado, lo que permite comparar cada estimación con el valor real.
 
-Diccionario: [`01_Documentos/neobank_de_glossary.md`](01_Documentos/neobank_de_glossary.md)
+**¿Primera vez con un MMM?** Empezá por la [guía](docs/guia.md): explica el proyecto y los conceptos desde cero.
 
 ## Hallazgos clave
 
-- **El MMM base fue el más cercano a la verdad.** Error medio por canal del 45%, contra 59% del calibrado. Los dos ganan 4 de 8 canales; la regla se fijó antes de abrir el ground truth.
-- **El experimento go-dark sobrestimó a Google Brand 3,6 veces**: estimó 4.542 altas por semana y el efecto real es de 1.258. El contrafactual salió 2.098 altas más alto y el ruido sumó 1.185.
-- **Calibrar con ese experimento empeoró a Brand**: el error de su contribución pasó del 16% (base) al 134% (calibrado).
-- **Los dos modelos predicen igual** (MAPE 11,7% en un holdout de 13 semanas), aunque atribuyen distinto: el error de predicción no sirve para elegir la atribución. Una regresión
-  sin ningún canal ya logra 12,9%, y un modelo perfecto daría 12,2% por el ruido.
-- **Reasignar el mismo presupuesto suma 227 altas por semana en la realidad** (de Google Generic hacia TikTok, UAC y OOH). El modelo prometía 646: la dirección fue correcta, el tamaño, optimista. Solo el 0,6% de los repartos al azar llega a esa ganancia, aunque recortar 30% el canal más grande ya suma 220 ([notebook 07](03_notebooks/07_Referencias_Simples.ipynb)).
-- **Brand y Apple Search no se pueden medir con datos observacionales**: están siempre prendidos y casi planos, así que su efecto sale del prior.
+![Altas atribuidas a cada canal por los dos modelos, contra el valor real](06_resultados/calibracion/figs/T8_06_truth_vs_models.png)
 
-## Problema y enfoque
-Un MMM reparte las altas semanales entre canales, base y factores externos. A diferencia de la atribución multi-touch, no necesita tracking individual, mide canales offline y estima el efecto incremental. Tres riesgos principales:
+- **El modelo base fue el más cercano a la verdad:** error medio por canal del 45%, contra 59% del modelo calibrado con el experimento. Meta y TV quedan muy subestimados en los dos.
+- **El experimento sobrestimó a Google Brand 3,6 veces** (4.542 altas por semana contra 1.258 reales), y calibrar con él le pasó ese error al modelo.
+- **Predecir bien no alcanza.** Los dos modelos predicen con 11,7% de error y atribuyen distinto. Una regresión sin ningún canal ya logra 12,9%.
+- **La recomendación de presupuesto funciona, con una ganancia menor que la prometida:** +227 altas por semana contra +646. Solo el 0,6% de los repartos al azar la iguala, aunque recortar 30% el canal más grande ya suma 220 ([notebook 07](03_notebooks/07_Referencias_Simples.ipynb)).
 
-- **La tendencia:** las altas crecen +20,6% interanual, y Brand y Apple crecen con ella
-  (r = 0,57 y 0,45).
-- **Canales sin variación:** sin semanas de contraste, su efecto queda determinado por el prior.
-- **Controles que son consecuencia del KPI.**
-
-El dataset trae su script generador, así que cada estimación se puede contrastar con la verdad. El archivo con la verdad quedó sellado hasta pre-registrar las estimaciones (T8), con una salvedad: ver [Limitaciones](#limitaciones-y-próximos-pasos).
-
-```mermaid
-flowchart LR
-    A[CSV Kaggle] --> B[DuckDB] --> C[dbt: source → staging → mart] --> D[MMM PyMC-Marketing]
-    E[Go-dark de Brand<br/>8 semanas] --> F[Serie de tiempo interrumpida] --> G[Lift test]
-    G --> H[MMM calibrado]
-    D --> H
-    H --> I[Comparación con la verdad]
-    D --> I
-```
-
-| Fase | Qué se hizo |
-|---|---|
-| T2–T3 Datos | Source y staging en dbt; 31 tests. Último build: PASS=32 (2 modelos + 30 tests), WARN=1, ERROR=0 |
-| T4 EDA | 5 preguntas en SQL, hipótesis H1–H5 ([informe](06_resultados/eda/EDA_report.md)) |
-| T5 Mart | Tendencia explícita (`time_index`) y holdout de las últimas 13 semanas |
-| T6 MMM base | Ajuste con 91 semanas, evaluación en 13, reajuste con 104 |
-| T7 Experimento | Go-dark simulado por un laboratorio ciego; efecto estimado en PyMC |
-| T8 Calibración y verdad | Mismo MMM con y sin lift test; estimaciones pre-registradas antes de abrir el ground truth |
-| T9 Presupuesto | Optimizador de PyMC-Marketing con ±30% por canal; recomendación pre-registrada y medida con la verdad ([informe](06_resultados/presupuesto/informe_presupuesto.md)) |
-
-## Errores comunes evitados
-
-| Decisión | Por qué / evidencia | DEC |
-|---|---|---|
-| Cero de gasto ≠ faltante | TikTok tiene 64 semanas en 0 y TV, 68: son canales apagados; imputar inventaría pauta | 008 |
-| Outliers de gasto marcados, no borrados | 7 de 104 semanas; son cambios de presupuesto planificados que identifican el efecto | 007 |
-| Tendencia explícita | "COVID vs resto" da −1.733 aunque el COVID empujó altas: la base era más baja | 010 |
-| Sin controles macro | BCE r 0,46 → 0,11 y GfK −0,38 → 0,06 al quitar la tendencia: correlación espuria | 012 |
-| Sin variables post-tratamiento | `first_deposit` y `mau_delta` ocurren después del alta | 009 |
-| Sin proxies de tendencia | `referral_count`: r 0,91 con el tiempo; −0,17 a 0,06 con las altas sin tendencia | 009 |
-| Controles por rol causal | `app_store_rank` es consecuencia de las altas; `google_trends` puede ser mediador | 012 |
-| Holdout temporal | Últimas 13 semanas, el tramo más alto (+20% sobre el entrenamiento) | 010 |
-| Priors validados antes de ajustar | Prior predictive: 1,56 → 1,02 veces la mejor semana (la real promedio es 0,76) | 012 |
-| Controles escalados a mano | PyMC-Marketing no escala controles: `trend` = `time_index`/103 | 012 |
-| Divergencias analizadas | 8 → 0 subiendo `target_accept`; 1 aislada en 104 semanas, sin parámetros extremos | 012 |
-| Calibración con una sola diferencia | Mismo modelo y semilla; el lift test no se suma también como datos (doble conteo) | 016 |
-| Optimización con límites | ±30% por canal y TV fuera (GRP sin costo por punto): el modelo no extrapola lejos de lo observado | 019 |
-| Pre-registro antes de abrir la verdad | Estimaciones y regla de evaluación commiteadas; el reajuste las reproduce con diferencia 0 | 017 |
-| Experimento fuera del período, con laboratorio ciego | Dentro del período se podría restar con el mismo ruido; la regeneración del laboratorio coincide (diferencia 0) | 013 |
-
-Índice completo: [`decisions.md`](decisions.md) (DEC-001 a DEC-021).
-
-## Resultados
-
-| Área | Hallazgo | Interpretación |
-|---|---|---|
-| Convergencia | r-hat ≤ 1,003, ESS > 1.500, 0 divergencias | Resultados confiables |
-| Predicción | MAPE 8,5% en entrenamiento y 11,7% en holdout; R² 0,52 | Predice semanas nuevas cerca del piso de ruido (12,2%), pero eso no valida la atribución: sin medios se logra 12,9% |
-| Identificación | Posterior ≈ prior en Brand, Apple y adstock (0,23–0,42 vs 0,25) | Los datos no informan esos parámetros |
-| Atribución | Los medios explican ~36% de las altas | Intervalos de 2 a 3 veces la media |
-| Experimento | Brand: 4.542 altas por semana; real 1.258 | Un solo experimento, muy lejos de la verdad: contrafactual alto y ruido desfavorable |
-| Calibración | Brand: 1.438 → 2.884 altas por semana; MAPE igual | El MMM sigue al experimento, también en su error |
-| Verdad por canal | Error medio 45% (base) y 59% (calibrado); verdad dentro del 90% en 6 de 8 | Meta y TV subestimados 71%, Apple sobrestimado al doble |
-| Presupuesto | Prometido +646 altas/semana (90%: 41–1.264); real +227; máximo posible +314 | Captura el 72% del techo: acierta el orden del próximo euro en los extremos |
-
-Figuras: [modelo](06_resultados/modelado/figs/) · [experimento](06_resultados/experimento/figs/) ·
-[calibración y verdad](06_resultados/calibracion/figs/) · [presupuesto](06_resultados/presupuesto/figs/) ·
-[EDA](06_resultados/eda/figs/)
+Más: [resultados en detalle](docs/resultados.md) · [informe para negocio](06_resultados/presupuesto/informe_presupuesto.md) · [decisiones técnicas](decisions.md) · [diccionario de datos](01_Documentos/neobank_de_glossary.md)
 
 ## Estructura
 
 ```
-01_Documentos/   glosario del dataset
-02_datos/        crudos y mmm.duckdb (se generan, no se versionan)
-03_notebooks/    01 carga y calidad · 02 EDA · 03 MMM base · 04 lift test · 05 calibración y verdad · 06 presupuesto · 07 referencias simples
+docs/            guía para empezar y resultados en detalle
+03_notebooks/    01 datos · 02 EDA · 03 modelo base · 04 experimento · 05 calibración y verdad · 06 presupuesto · 07 referencias
+src/mmm_neobank/ código que comparten los notebooks
+tests/           tests de Python
+dbt/             limpieza, tabla de modelado y tests de datos
+analysis/        consultas SQL y gráficos del EDA
 04_scripts/      generar los datos y correr consultas SQL
-06_resultados/   informes y figuras
+06_resultados/   informes, tablas y figuras
 99_otros/        parámetros verdaderos: no abrir antes de ajustar un modelo
-analysis/sql/    consultas de importación, calidad y EDA
-dbt/             staging, mart y tests
 ```
 
 ## Cómo reproducir
@@ -136,7 +69,8 @@ En otro sistema operativo el muestreo varía apenas: en Linux, Brand da 141.600 
 con las mismas conclusiones. Los notebooks sobrescriben figuras y tablas versionadas; para descartar esos
 cambios: `git restore 06_resultados`.
 
-GitHub Actions repite los pasos 1 a 3 en cada pull request.
+Los tests de Python tardan unos segundos y necesitan los pasos 1 a 3: `python -m pytest`. GitHub Actions
+repite todo eso en cada pull request.
 
 ## Limitaciones y próximos pasos
 - Los datos son simulados: validan el método, no un negocio real.
@@ -146,4 +80,4 @@ GitHub Actions repite los pasos 1 a 3 en cada pull request.
 - La especificación base subestima Meta y TV (−71%) y sobrestima Apple Search (+99%); la verdad queda fuera del intervalo del 90% en Meta y TV.
 - `tv_grp` está en GRP y necesita un costo por punto para calcular su ROI.
 
-**Próximos pasos:** código compartido y guía de lectura · evaluación en muchos datasets simulados y potencia del experimento · T11 MMM sobre `first_deposit`.
+**Próximos pasos:** evaluación en muchos datasets simulados y potencia del experimento · T11 MMM sobre `first_deposit`.

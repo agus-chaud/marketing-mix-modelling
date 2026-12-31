@@ -1,0 +1,64 @@
+# Resultados en detalle
+
+Tablas completas del proyecto. Para empezar, conviene leer la [guía](guia.md).
+
+## Problema y enfoque
+Un MMM reparte las altas semanales entre canales, base y factores externos. A diferencia de la atribución multi-touch, no necesita tracking individual, mide canales offline y estima el efecto incremental. Tres riesgos principales:
+
+- **La tendencia:** las altas crecen +20,6% interanual, y Brand y Apple crecen con ella
+  (r = 0,57 y 0,45).
+- **Canales sin variación:** sin semanas de contraste, su efecto queda determinado por el prior.
+- **Controles que son consecuencia del KPI.**
+
+El dataset trae su script generador, así que cada estimación se puede contrastar con la verdad. El archivo con la verdad quedó sellado hasta pre-registrar las estimaciones (T8), con una salvedad: ver [Limitaciones](../README.md#limitaciones-y-próximos-pasos).
+
+## Fases
+
+| Fase | Qué se hizo |
+|---|---|
+| T2–T3 Datos | Source y staging en dbt; 31 tests. Último build: PASS=32 (2 modelos + 30 tests), WARN=1, ERROR=0 |
+| T4 EDA | 5 preguntas en SQL, hipótesis H1–H5 ([informe](../06_resultados/eda/EDA_report.md)) |
+| T5 Mart | Tendencia explícita (`time_index`) y holdout de las últimas 13 semanas |
+| T6 MMM base | Ajuste con 91 semanas, evaluación en 13, reajuste con 104 |
+| T7 Experimento | Go-dark simulado por un laboratorio ciego; efecto estimado en PyMC |
+| T8 Calibración y verdad | Mismo MMM con y sin lift test; estimaciones pre-registradas antes de abrir el ground truth |
+| T9 Presupuesto | Optimizador de PyMC-Marketing con ±30% por canal; recomendación pre-registrada y medida con la verdad ([informe](../06_resultados/presupuesto/informe_presupuesto.md)) |
+
+## Resultados
+
+| Área | Hallazgo | Interpretación |
+|---|---|---|
+| Convergencia | r-hat ≤ 1,003, ESS > 1.500, 0 divergencias | Resultados confiables |
+| Predicción | MAPE 8,5% en entrenamiento y 11,7% en holdout; R² 0,52 | Predice semanas nuevas cerca del piso de ruido (12,2%), pero eso no valida la atribución: sin medios se logra 12,9% |
+| Identificación | Posterior ≈ prior en Brand, Apple y adstock (0,23–0,42 vs 0,25) | Los datos no informan esos parámetros |
+| Atribución | Los medios explican ~36% de las altas | Intervalos de 2 a 3 veces la media |
+| Experimento | Brand: 4.542 altas por semana; real 1.258 | Un solo experimento, muy lejos de la verdad: contrafactual alto y ruido desfavorable |
+| Calibración | Brand: 1.438 → 2.884 altas por semana; MAPE igual | El MMM sigue al experimento, también en su error |
+| Verdad por canal | Error medio 45% (base) y 59% (calibrado); verdad dentro del 90% en 6 de 8 | Meta y TV subestimados 71%, Apple sobrestimado al doble |
+| Presupuesto | Prometido +646 altas/semana (90%: 41–1.264); real +227; máximo posible +314 | Captura el 72% del techo: acierta el orden del próximo euro en los extremos |
+
+Figuras: [modelo](../06_resultados/modelado/figs/) · [experimento](../06_resultados/experimento/figs/) ·
+[calibración y verdad](../06_resultados/calibracion/figs/) · [presupuesto](../06_resultados/presupuesto/figs/) ·
+[EDA](../06_resultados/eda/figs/)
+
+## Errores comunes evitados
+
+| Decisión | Por qué / evidencia | DEC |
+|---|---|---|
+| Cero de gasto ≠ faltante | TikTok tiene 64 semanas en 0 y TV, 68: son canales apagados; imputar inventaría pauta | 008 |
+| Outliers de gasto marcados, no borrados | 7 de 104 semanas; son cambios de presupuesto planificados que identifican el efecto | 007 |
+| Tendencia explícita | "COVID vs resto" da −1.733 aunque el COVID empujó altas: la base era más baja | 010 |
+| Sin controles macro | BCE r 0,46 → 0,11 y GfK −0,38 → 0,06 al quitar la tendencia: correlación espuria | 012 |
+| Sin variables post-tratamiento | `first_deposit` y `mau_delta` ocurren después del alta | 009 |
+| Sin proxies de tendencia | `referral_count`: r 0,91 con el tiempo; −0,17 a 0,06 con las altas sin tendencia | 009 |
+| Controles por rol causal | `app_store_rank` es consecuencia de las altas; `google_trends` puede ser mediador | 012 |
+| Holdout temporal | Últimas 13 semanas, el tramo más alto (+20% sobre el entrenamiento) | 010 |
+| Priors validados antes de ajustar | Prior predictive: 1,56 → 1,02 veces la mejor semana (la real promedio es 0,76) | 012 |
+| Controles escalados a mano | PyMC-Marketing no escala controles: `trend` = `time_index`/103 | 012 |
+| Divergencias analizadas | 8 → 0 subiendo `target_accept`; 1 aislada en 104 semanas, sin parámetros extremos | 012 |
+| Calibración con una sola diferencia | Mismo modelo y semilla; el lift test no se suma también como datos (doble conteo) | 016 |
+| Optimización con límites | ±30% por canal y TV fuera (GRP sin costo por punto): el modelo no extrapola lejos de lo observado | 019 |
+| Pre-registro antes de abrir la verdad | Estimaciones y regla de evaluación commiteadas; el reajuste las reproduce con diferencia 0 | 017 |
+| Experimento fuera del período, con laboratorio ciego | Dentro del período se podría restar con el mismo ruido; la regeneración del laboratorio coincide (diferencia 0) | 013 |
+
+Índice completo: [`decisions.md`](../decisions.md) (DEC-001 a DEC-022).

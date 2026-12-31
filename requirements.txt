@@ -63,6 +63,7 @@ colorama==0.4.6
     # via
     #   dbt-common
     #   ipython
+    #   pytest
     #   tqdm
 comm==0.2.3
     # via ipykernel
@@ -118,6 +119,8 @@ idna==3.22
     # via requests
 importlib-metadata==10.2.0
     # via metricflow
+iniconfig==2.3.1
+    # via pytest
 ipykernel==7.4.0
     # via -r requirements.in
 ipython==9.19.1
@@ -256,6 +259,7 @@ packaging==26.4
     #   matplotlib
     #   nbconvert
     #   patsy
+    #   pytest
     #   xarray
 pandas==3.1.2
     # via
@@ -282,6 +286,8 @@ pillow==13.0.0
     # via matplotlib
 platformdirs==4.16.0
     # via jupyter-core
+pluggy==1.7.0
+    # via pytest
 preliz==0.28.0
     # via
     #   pymc-extras
@@ -315,6 +321,7 @@ pygments==2.21.1
     #   ipython
     #   ipython-pygments-lexers
     #   nbconvert
+    #   pytest
     #   rich
 pymc==6.3.2
     # via
@@ -337,6 +344,8 @@ pytensor==3.3.3
     #   pytensor-distributions
 pytensor-distributions==0.3.3
     # via preliz
+pytest==9.2.0
+    # via -r requirements.in
 python-dateutil==2.9.0.post0
     # via
     #   dbt-common
