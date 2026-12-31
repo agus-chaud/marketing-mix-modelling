@@ -106,7 +106,7 @@ estimates can be checked against known ground truth (parameter recovery).
             meta 17/38, generic 11/23. DEC-020.
       - [x] T9.4 06_resultados/presupuesto/informe_presupuesto.md (plain language); README, decisions (DEC-019, DEC-020),
             lessons (2 cards), APRENDIZAJES, task file updated.
-- [ ] T10 README (ds-readme) + GitHub Actions running `dbt build`.
+- [x] T10 README + GitHub Actions running `dbt build` on generated data (no Kaggle download). DEC-021.
 - [ ] T11 Second MMM with `first_deposit` as target: which channels bring customers who deposit (compare channel ranking vs T6/T8).
 
 ## Acceptance criteria
@@ -123,4 +123,4 @@ estimates can be checked against known ground truth (parameter recovery).
   baseline wins (DEC-017). T9 will use the baseline (DEC-018). Docs synced (README, EDA_report, decisions, lessons).
 
 ## Next step
-T10: GitHub Actions running `dbt build` (decide how CI gets the raw CSV, which is gitignored) + final README pass with /ds-readme.
+Shared module for the model code + reading guide, then multi-dataset evaluation and experiment power. T11 comes after.

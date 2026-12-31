@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install pinned environment
+        run: pip install -r requirements.txt
+      - name: Modelling library imports
+        run: python -c "from pymc_marketing.mmm import MMM"
+      - name: Generate raw data
+        run: python 04_scripts/generar_datos.py
+      - name: Build warehouse and run data tests
+        run: dbt build --project-dir dbt --profiles-dir dbt

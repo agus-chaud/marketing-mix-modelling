@@ -25,6 +25,7 @@ los dos archivos.
 | DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
 | DEC-010 | modelado | Holdout temporal: últimas 13 semanas (1 trimestre, 12,5%); tendencia explícita `time_index` |
 | DEC-011 | setup | Sin g++: PyTensor 3.3.3 compila con Numba; el entorno se usa siempre activado (MKL necesita `Library\bin` en el PATH) |
+| DEC-021 | transversal | Datos generados con el script del dataset, versiones fijadas y CI; verdad del glosario movida a la carpeta sellada; resultados con referencias simples |
 | DEC-020 | optimizacion | Recomendación de presupuesto: de Google Generic hacia TikTok, UAC y OOH; ganancia real +227 altas/semana (prometía +646) |
 | DEC-019 | optimizacion | Reparto del mismo presupuesto semanal (últimas 13 semanas) entre 7 canales en euros, ±30% por canal, TV fuera; recomendación pre-registrada y contrastada con la verdad |
 | DEC-018 | optimizacion | La reasignación de presupuesto (T9) usa el MMM base, con advertencia explícita sobre Meta, TV y Apple Search |
@@ -42,7 +43,6 @@ los dos archivos.
 | Decisión | Área |
 |---|---|
 | `numpy` mezclado: 2.4.6 por pip (pymc-marketing pide `<2.5`) sobre 2.5.3 de conda; `pip check` pasa, revisar si aparece un error de DLL | setup |
-| El `.gitignore` excluye el CSV original: decidir si se versiona para que CI pueda correr `dbt build` | transversal |
 | Pipeline de covariables argentinas: postergado porque el dataset es alemán | transversal |
 | Segundo MMM con target `first_deposit` (T11): definir si reutiliza la especificación del MMM base (DEC-012), que ganó contra la verdad | modelado |
 | Errores de la especificación base: Meta y TV −71%, Apple Search +99% (DEC-017). Revisar priors y adstock cambia DEC-012: requiere OK | modelado |
@@ -90,5 +90,7 @@ los dos archivos.
 **DEC-019 — Cómo se optimiza el presupuesto.** Se reparte el mismo gasto semanal (promedio de las últimas 13 semanas) entre los 7 canales medidos en euros, para una ventana de 13 semanas, con `mmm.budget_optimizer(...).allocate_budget(...)`. Cada canal puede moverse ±30% de su gasto actual; TV queda fuera porque se mide en GRP y no hay costo por punto. La recomendación se commitea antes de evaluarla con el script generador. **Por qué:** fuera del rango de gasto observado, el modelo extrapola; y los errores conocidos (DEC-017) hacen riesgosos los cambios grandes. **Regla:** optimizar con límites cerca de lo observado y medir la recomendación contra la realidad, no contra el propio modelo.
 
 **DEC-020 — La recomendación de presupuesto y su resultado real.** El MMM base recomienda Google Generic −30% y Brand, UAC, Apple Search, TikTok y OOH +30% (Meta −1%), con el mismo gasto semanal. Prometía +646 altas por semana (90%: +41 a +1.264); con las curvas verdaderas gana **+227** (dentro del intervalo), el 72% del máximo posible con las mismas reglas (+314). **Por qué funciona:** el optimizador depende del rendimiento del próximo euro, y el modelo ordenó bien los extremos (TikTok y UAC arriba, Generic abajo); falló en Meta (17 contra 38 altas por cada 1.000 €) y Apple (49 contra 36). **Regla:** comunicar la dirección del cambio y la ganancia como rango; no subir Brand ni Apple sin experimento; no recortar Meta.
+
+**DEC-021 — Repo reproducible y resultados con referencias.** Los datos se generan con `04_scripts/generar_datos.py`, las versiones se fijan en `requirements.txt` y GitHub Actions corre `dbt build`. Los parámetros verdaderos que estaban en el glosario y en la descripción del dataset pasan a la carpeta sellada. El notebook 07 compara el MAPE y la ganancia de presupuesto con referencias simples. **Por qué:** la instalación había dejado de funcionar (`arviz-stats` 1.4.0 rompe `pymc-marketing` 1.2.0); la verdad estaba a la vista desde el primer commit; y sin referencia el 11,7% parecía validar los canales, cuando una regresión sin medios da 12,9%. **Regla:** fijar todas las versiones; nada de la verdad fuera de la carpeta sellada; todo resultado se informa junto a una referencia simple.
 
 ---

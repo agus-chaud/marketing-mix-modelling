@@ -1,7 +1,7 @@
 """Blind lab: Brand go-dark experiment (8 weeks after the dataset). Prints only allowed checks."""
 import numpy as np, pandas as pd, os
 
-ROOT = r"C:\Users\Dell\Agus\Master Agentic DS\mmm-argentina"
+ROOT = os.getcwd()  # run from the project root (notebooks 05 and 06 already do)
 ORIG = os.path.join(ROOT, "02_datos", "01_Originales", "neobank_de_mmm_104w.csv")
 OUT = os.path.join(ROOT, "02_datos", "01_Originales", "experimento_brand_off_2023.csv")
 N0 = 104
