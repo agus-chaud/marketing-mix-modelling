@@ -132,6 +132,10 @@ Todos los comandos se corren desde la raíz del repo. No hace falta una cuenta d
    Los notebooks 05 y 06 leen el pre-registro del historial de git, así que necesitan un clon
    completo (sin `--depth`).
 
+En otro sistema operativo el muestreo varía apenas: en Linux, Brand da 141.600 altas en lugar de 144.722,
+con las mismas conclusiones. Los notebooks sobrescriben figuras y tablas versionadas; para descartar esos
+cambios: `git restore 06_resultados`.
+
 GitHub Actions repite los pasos 1 a 3 en cada pull request.
 
 ## Limitaciones y próximos pasos
