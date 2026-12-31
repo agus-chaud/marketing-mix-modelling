@@ -12,23 +12,37 @@ import numpy as np
 LAB = Path("99_otros/ground_truth_SELLADO/laboratorio/lab_brand_go_dark.py")
 _OUT_LINE = 'OUT = os.path.join(ROOT, "02_datos", "01_Originales", "experimento_brand_off_2023.csv")'
 _BRAND_LINE = 'media_new["google_brand_spend"] = np.zeros(NEW)'
+_SEED_LINE = "rng = np.random.default_rng(2024)"
+_NEW_SEED_LINE = "rng2 = np.random.default_rng(EXT_SEED)"
+_WEEKS_LINE = "\nNEW = 8\n"
 
 
-def run_lab() -> tuple[dict, str]:
+def run_lab(seed: int | None = None, new_weeks: int = 8) -> tuple[dict, str]:
     """Run the lab script in memory. Returns (its variables, its regeneration check).
 
-    Two lines change, only in memory: the output goes to a temporary file, and BRAND_ON keeps
+    By default it regenerates the project's dataset. With `seed` it creates another dataset of the
+    same business: same channel curves and calendar, different spend, controls and noise. The
+    check then says "no", as expected. `new_weeks` is the length of the period after week 104.
+
+    The script changes only in memory: the output goes to a temporary file, and BRAND_ON keeps
     the spend that Brand would have had without the go-dark.
     """
+    changes = {_BRAND_LINE: f'BRAND_ON = media_new["google_brand_spend"].copy(); {_BRAND_LINE}'}
+    if seed is not None:
+        changes[_SEED_LINE] = f"rng = np.random.default_rng([{seed}, 1])"
+        changes[_NEW_SEED_LINE] = f"rng2 = np.random.default_rng([{seed}, 2])"
+    if new_weeks != 8:
+        changes[_WEEKS_LINE] = f"\nNEW = {new_weeks}\n"
+
     source = LAB.read_text(encoding="utf-8")
-    for line in (_OUT_LINE, _BRAND_LINE):
-        if line not in source:
-            raise RuntimeError(f"lab script changed: {line}")
-    source = source.replace(_BRAND_LINE, f'BRAND_ON = media_new["google_brand_spend"].copy(); {_BRAND_LINE}')
     log = io.StringIO()
     lab: dict = {}
     with tempfile.TemporaryDirectory() as tmp:
-        source = source.replace(_OUT_LINE, f"OUT = {str(Path(tmp) / 'experiment_copy.csv')!r}")
+        changes[_OUT_LINE] = f"OUT = {str(Path(tmp) / 'experiment_copy.csv')!r}"
+        for line, new_line in changes.items():
+            if source.count(line) != 1:
+                raise RuntimeError(f"lab script changed: {line}")
+            source = source.replace(line, new_line)
         with contextlib.redirect_stdout(log):
             exec(compile(source, str(LAB), "exec"), lab)
     return lab, log.getvalue().splitlines()[0]
