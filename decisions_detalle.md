@@ -451,3 +451,41 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `src/mmm_neobank/`, `tests/`, `docs/`, notebooks 03, 05, 06 y 07, `README.md`, `.github/workflows/ci.yml`, `requirements.in`, `requirements.txt`.
 
 ---
+
+## DEC-023: Evaluación en 30 datasets y potencia del experimento
+
+**Área:** transversal | **Fase:** posterior a T10 | **Fecha:** 2026-12-31 | **Estado:** Vigente
+
+**Decisión:**
+- Se mantiene el modelo base (DEC-012 y DEC-018). Se comparó con otras cuatro versiones en 30 datasets nuevos (semillas 101 a 130), con la regla escrita antes de correr en `06_resultados/evaluacion/preregistro.md` (commit `01b7147`).
+- Un experimento de Brand necesita un diseño por regiones, y solo si el ruido es casi todo común entre ellas. No se recomienda repetir el go-dark nacional.
+
+**Evidencia:**
+
+| Versión | Error medio | Diferencia con base (95%) |
+|---|---|---|
+| `base` | 48,0% | |
+| `calibrado` | 50,2% | +2,2 puntos (1,3 a 3,4) |
+| `calibrado_ideal` | 49,7% | +1,7 puntos (0,5 a 3,2) |
+| `priors_iguales` | 69,0% | +21,0 puntos (19,1 a 22,8) |
+| `priors_por_gasto` | 63,7% | +15,7 puntos (13,0 a 18,1) |
+
+- El experimento dio un efecto cero o negativo en 11 de los 30 datasets. Ahí el analista se queda con `base`, según la regla.
+- Potencia del go-dark: 12% con 8 semanas y 16% con 52. Por regiones: 84% con 16 semanas si el 90% del ruido es común, y 58% con 52 semanas si es el 50%.
+- Ganancia real del presupuesto: `base` +205 altas por semana, regla simple +178, máximo +295. La diferencia de +27 (95%: −10 a +60) no permite afirmar que el modelo sea mejor.
+
+**Lo que no salió como se esperaba:** el experimento ideal no mejoró a Brand. Su error pasó de 13% a 27%, porque un desvío de 500 altas es grande frente a un efecto de 1.257 y el prior ya estaba cerca.
+
+**Matiza a la DEC-017:** la distancia entre los dos modelos fue de 14 puntos en el dataset original y es de 2 en promedio. El contrafactual de la T7 quedó alto por el ruido de ese sorteo: al repetirlo, el sesgo medio del método es hacia abajo (−692 altas).
+
+**Convergencia:** 11 de 139 ajustes con r-hat entre 1,01 y 1,014. Sin esos 8 datasets, la conclusión no cambia.
+
+**Alternativa descartada:** más datasets o más muestras por ajuste; un generador propio por regiones.
+
+**Por qué la descartamos:** con 30 datasets los intervalos ya separan las versiones. Un generador por regiones obligaría a inventar diferencias entre ellas que el dataset no informa; el supuesto del ruido común queda explícito y con tres valores.
+
+**Límite:** los 30 datasets comparten curvas verdaderas y calendario. Es evidencia sobre otros sorteos del mismo negocio.
+
+**Código afectado:** `src/mmm_neobank/experimento.py`, `src/mmm_neobank/verdad.py`, `src/mmm_neobank/modelo.py`, `04_scripts/evaluar_muchos_datasets.py`, `04_scripts/potencia_experimento.py`, notebooks 08 y 09, `tests/test_experimento.py`, `README.md`, `docs/`.
+
+---

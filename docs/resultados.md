@@ -37,8 +37,35 @@ El dataset trae su script generador, así que cada estimación se puede contrast
 | Verdad por canal | Error medio 45% (base) y 59% (calibrado); verdad dentro del 90% en 6 de 8 | Meta y TV subestimados 71%, Apple sobrestimado al doble |
 | Presupuesto | Prometido +646 altas/semana (90%: 41–1.264); real +227; máximo posible +314 | Captura el 72% del techo: acierta el orden del próximo euro en los extremos |
 
+## Evaluación en 30 datasets
+
+El resultado de un solo dataset puede ser suerte. Se repitió todo en 30 datasets nuevos del mismo negocio, con las reglas [fijadas antes](../06_resultados/evaluacion/preregistro.md). Detalle en el [notebook 08](../03_notebooks/08_Evaluacion_Muchos_Datasets.ipynb).
+
+| Versión | Error medio por canal | Diferencia con `base` (95%) | Ganancia real (altas/semana) |
+|---|---|---|---|
+| `base` | 48,0% | | +205 |
+| `calibrado` con el experimento | 50,2% | +2,2 puntos (1,3 a 3,4) | +194 |
+| `calibrado_ideal`, experimento sin sesgo | 49,7% | +1,7 puntos (0,5 a 3,2) | +188 |
+| `priors_iguales` | 69,0% | +21,0 puntos (19,1 a 22,8) | +163 |
+| `priors_por_gasto` | 63,7% | +15,7 puntos (13,0 a 18,1) | +70 |
+
+Referencias de ganancia: regla simple +178, máximo posible +295. La ventaja de `base` sobre la regla simple es de +27 (95%: −10 a +60).
+
+## Potencia del experimento de Brand
+
+Porcentaje de veces que cada diseño detecta un efecto real de unas 1.260 altas por semana. El objetivo habitual es 80%. Detalle en el [notebook 09](../03_notebooks/09_Potencia_Experimento.ipynb).
+
+| Diseño | 8 semanas | 16 | 24 | 52 |
+|---|---|---|---|---|
+| Apagado continuo (T7) | 12% | 17% | 15% | 16% |
+| Encendido y apagado | 7% | 17% | 20% | 22% |
+| Regiones, 0% del ruido en común | 18% | 23% | 28% | 35% |
+| Regiones, 50% | 25% | 36% | 42% | 58% |
+| Regiones, 90% | 61% | **84%** | **92%** | **99%** |
+
 Figuras: [modelo](../06_resultados/modelado/figs/) · [experimento](../06_resultados/experimento/figs/) ·
 [calibración y verdad](../06_resultados/calibracion/figs/) · [presupuesto](../06_resultados/presupuesto/figs/) ·
+[evaluación y potencia](../06_resultados/evaluacion/figs/) ·
 [EDA](../06_resultados/eda/figs/)
 
 ## Errores comunes evitados
@@ -61,4 +88,4 @@ Figuras: [modelo](../06_resultados/modelado/figs/) · [experimento](../06_result
 | Pre-registro antes de abrir la verdad | Estimaciones y regla de evaluación commiteadas; el reajuste las reproduce con diferencia 0 | 017 |
 | Experimento fuera del período, con laboratorio ciego | Dentro del período se podría restar con el mismo ruido; la regeneración del laboratorio coincide (diferencia 0) | 013 |
 
-Índice completo: [`decisions.md`](../decisions.md) (DEC-001 a DEC-022).
+Índice completo: [`decisions.md`](../decisions.md) (DEC-001 a DEC-023).

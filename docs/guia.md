@@ -22,8 +22,9 @@ flowchart LR
 3. **Experimento.** Se simula apagar Google Brand para medir su efecto de forma directa.
 4. **Verdad.** El modelo con experimento y el modelo sin experimento se comparan con los valores reales.
 5. **Presupuesto.** Con el modelo que ganó, se busca un reparto mejor de la misma plata.
+6. **Repetición.** Todo se repite en 30 datasets nuevos, para saber si el resultado fue suerte.
 
-**El resultado menos esperado:** el experimento salió mal y empeoró el modelo. Un experimento también es una estimación, con su propio error.
+**El resultado menos esperado:** el experimento salió mal y empeoró el modelo. Un experimento también es una estimación, con su propio error. El [notebook 09](../03_notebooks/09_Potencia_Experimento.ipynb) muestra que era esperable: con ese diseño, 88 de cada 100 intentos no detectan nada.
 
 ## Conceptos
 
@@ -40,12 +41,15 @@ flowchart LR
 | MAPE | Error promedio de la predicción, en porcentaje | `error_metrics` |
 | Contrafactual | Lo que habría pasado sin el cambio. No se observa: se estima | Notebook 04 |
 | Lift test | Experimento que cambia el gasto de un canal para medir su efecto | Notebooks 04 y 05 |
+| Potencia | Probabilidad de que un experimento detecte un efecto que existe. Se calcula antes de hacerlo | Notebook 09 |
+| Sesgo | Equivocarse siempre para el mismo lado. Repetir muchas veces lo separa de la mala suerte | Notebook 08 |
 | Pre-registro | Escribir la estimación y la regla de evaluación antes de ver la respuesta | Notebooks 05 y 06 |
 
-## Tres ideas que conviene llevarse
+## Cuatro ideas que conviene llevarse
 
 - **Predecir bien no es atribuir bien.** El modelo base y el calibrado predicen con el mismo error (11,7%) y dan respuestas muy distintas sobre Google Brand.
 - **Un canal siempre prendido no se puede medir mirando el pasado.** Si Brand nunca se apagó, los datos no muestran cómo sería el mundo sin él. La estimación sale casi toda del prior.
+- **Un solo resultado es una anécdota.** En el dataset original, los dos modelos se separan por 14 puntos de error. En 30 datasets, por 2.
 - **Un número necesita una referencia.** El 11,7% parece muy bueno hasta saber que una regresión sin ningún canal logra 12,9%.
 
 ## Por dónde leer
@@ -54,7 +58,7 @@ flowchart LR
 |---|---|
 | 10 minutos | El [README](../README.md) y el [informe de presupuesto](../06_resultados/presupuesto/informe_presupuesto.md), escrito para negocio |
 | Una hora | Los notebooks [03](../03_notebooks/03_MMM_Base.ipynb) (modelo) y [07](../03_notebooks/07_Referencias_Simples.ipynb) (referencias) |
-| Una tarde | Los notebooks 01 a 07 en orden. Se leen sin ejecutarlos: los resultados están guardados |
+| Una tarde | Los notebooks 01 a 09 en orden. Se leen sin ejecutarlos: los resultados están guardados |
 | Una duda del tipo "¿por qué hicieron esto?" | [`decisions.md`](../decisions.md) |
 
 ## Dónde está el código
@@ -66,9 +70,10 @@ Los notebooks cuentan la historia; las funciones que comparten están en `src/mm
 | [`datos.py`](../src/mmm_neobank/datos.py) | Lista de canales y controles, carga de la tabla, separación del holdout |
 | [`modelo.py`](../src/mmm_neobank/modelo.py) | Priors, modelo, ajuste, diagnósticos y curva de cada canal |
 | [`metricas.py`](../src/mmm_neobank/metricas.py) | Error de predicción y altas atribuidas por canal |
+| [`experimento.py`](../src/mmm_neobank/experimento.py) | Versión rápida de la regresión del notebook 04 y potencia de tres diseños |
 | [`verdad.py`](../src/mmm_neobank/verdad.py) | Curvas verdaderas. Solo para evaluar un modelo ya ajustado |
 
-El modelo del notebook 04 es otro, una regresión más simple, y está completo en ese notebook.
+El modelo del notebook 04 es otro, una regresión más simple, y está explicado paso a paso en ese notebook.
 
 Para ajustar el modelo base, en un notebook abierto en la raíz del repo y con los datos ya generados:
 

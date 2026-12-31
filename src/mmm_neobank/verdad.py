@@ -14,6 +14,7 @@ _OUT_LINE = 'OUT = os.path.join(ROOT, "02_datos", "01_Originales", "experimento_
 _BRAND_LINE = 'media_new["google_brand_spend"] = np.zeros(NEW)'
 _SEED_LINE = "rng = np.random.default_rng(2024)"
 _NEW_SEED_LINE = "rng2 = np.random.default_rng(EXT_SEED)"
+_RESULT_LINE = "kyc=kyc, controls=controls, referral=referral, N=N)"
 _WEEKS_LINE = "\nNEW = 8\n"
 
 
@@ -24,10 +25,14 @@ def run_lab(seed: int | None = None, new_weeks: int = 8) -> tuple[dict, str]:
     same business: same channel curves and calendar, different spend, controls and noise. The
     check then says "no", as expected. `new_weeks` is the length of the period after week 104.
 
-    The script changes only in memory: the output goes to a temporary file, and BRAND_ON keeps
-    the spend that Brand would have had without the go-dark.
+    The script changes only in memory: the output goes to a temporary file, BRAND_ON keeps the
+    spend that Brand would have had without the go-dark, and lab["S"]["signal"] keeps the KYC
+    of the first 104 weeks before adding noise.
     """
-    changes = {_BRAND_LINE: f'BRAND_ON = media_new["google_brand_spend"].copy(); {_BRAND_LINE}'}
+    changes = {
+        _BRAND_LINE: f'BRAND_ON = media_new["google_brand_spend"].copy(); {_BRAND_LINE}',
+        _RESULT_LINE: _RESULT_LINE.replace("N=N)", "N=N, signal=signal)"),
+    }
     if seed is not None:
         changes[_SEED_LINE] = f"rng = np.random.default_rng([{seed}, 1])"
         changes[_NEW_SEED_LINE] = f"rng2 = np.random.default_rng([{seed}, 2])"
