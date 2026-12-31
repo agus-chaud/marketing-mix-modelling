@@ -25,6 +25,7 @@ los dos archivos.
 | DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
 | DEC-010 | modelado | Holdout temporal: últimas 13 semanas (1 trimestre, 12,5%); tendencia explícita `time_index` |
 | DEC-011 | setup | Sin g++: PyTensor 3.3.3 compila con Numba; el entorno se usa siempre activado (MKL necesita `Library\bin` en el PATH) |
+| DEC-022 | transversal | Código del modelo en `src/mmm_neobank/`, con tests; guía para juniors y README corto |
 | DEC-021 | transversal | Datos generados con el script del dataset, versiones fijadas y CI; verdad del glosario movida a la carpeta sellada; resultados con referencias simples |
 | DEC-020 | optimizacion | Recomendación de presupuesto: de Google Generic hacia TikTok, UAC y OOH; ganancia real +227 altas/semana (prometía +646) |
 | DEC-019 | optimizacion | Reparto del mismo presupuesto semanal (últimas 13 semanas) entre 7 canales en euros, ±30% por canal, TV fuera; recomendación pre-registrada y contrastada con la verdad |
@@ -92,5 +93,9 @@ los dos archivos.
 **DEC-020 — La recomendación de presupuesto y su resultado real.** El MMM base recomienda Google Generic −30% y Brand, UAC, Apple Search, TikTok y OOH +30% (Meta −1%), con el mismo gasto semanal. Prometía +646 altas por semana (90%: +41 a +1.264); con las curvas verdaderas gana **+227** (dentro del intervalo), el 72% del máximo posible con las mismas reglas (+314). **Por qué funciona:** el optimizador depende del rendimiento del próximo euro, y el modelo ordenó bien los extremos (TikTok y UAC arriba, Generic abajo); falló en Meta (17 contra 38 altas por cada 1.000 €) y Apple (49 contra 36). **Regla:** comunicar la dirección del cambio y la ganancia como rango; no subir Brand ni Apple sin experimento; no recortar Meta.
 
 **DEC-021 — Repo reproducible y resultados con referencias.** Los datos se generan con `04_scripts/generar_datos.py`, las versiones se fijan en `requirements.txt` y GitHub Actions corre `dbt build`. Los parámetros verdaderos que estaban en el glosario y en la descripción del dataset pasan a la carpeta sellada. El notebook 07 compara el MAPE y la ganancia de presupuesto con referencias simples. **Por qué:** la instalación había dejado de funcionar (`arviz-stats` 1.4.0 rompe `pymc-marketing` 1.2.0); la verdad estaba a la vista desde el primer commit; y sin referencia el 11,7% parecía validar los canales, cuando una regresión sin medios da 12,9%. **Regla:** fijar todas las versiones; nada de la verdad fuera de la carpeta sellada; todo resultado se informa junto a una referencia simple.
+
+---
+
+**DEC-022 — Código compartido, tests y guía.** La especificación del modelo, el ajuste, las métricas y las curvas verdaderas pasan a `src/mmm_neobank/`; los notebooks 03, 05, 06 y 07 las importan. El README se acorta: el detalle va a `docs/resultados.md` y la explicación desde cero, a `docs/guia.md`. **Por qué:** el modelo estaba copiado en tres notebooks, y un cambio en uno solo habría roto la comparación entre fases sin aviso. **Regla:** lo que usan dos notebooks va en `src/`; una refactorización se acepta solo si los resultados no cambian.
 
 ---

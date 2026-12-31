@@ -13,4 +13,5 @@ dbt-core==1.12.5
 dbt-duckdb==1.11.0
 seaborn==0.13.2
 nbconvert
+pytest
 ipykernel

@@ -432,3 +432,22 @@ descartada, cifras exactas, lección aprendida y código afectado. Mismos IDs qu
 **Código afectado:** `04_scripts/generar_datos.py`, `requirements.in`, `requirements.txt`, `.github/workflows/ci.yml`, `lab_brand_go_dark.py` (ruta), glosario, README, notebook 07.
 
 ---
+
+## DEC-022: Código compartido, tests y guía
+
+**Área:** transversal | **Fase:** posterior a T10 | **Fecha:** 2026-12-31 | **Estado:** Vigente
+
+**Decisión:**
+- `src/mmm_neobank/` tiene cuatro archivos: `datos.py` (columnas y carga), `modelo.py` (DEC-012, ajuste, diagnósticos, curvas), `metricas.py` (error y contribución) y `verdad.py` (curvas verdaderas). Los notebooks 03, 05, 06 y 07 los importan.
+- `tests/` corre en segundos y sin MCMC. Cubre el holdout, las variables prohibidas, los priors, la saturación, el adstock, los límites del presupuesto y las cifras del README (227, 45% y 59%).
+- `docs/guia.md` explica el proyecto desde cero y `docs/resultados.md` recibe las tablas que estaban en el README.
+
+**Alternativa descartada:** convertir el proyecto en un paquete instalable; mover también el modelo del notebook 04; ocultar en el módulo los gráficos y las explicaciones.
+
+**Por qué la descartamos:** instalar un paquete suma un paso sin beneficio para siete notebooks. El modelo del 04 se usa una sola vez. Los notebooks son didácticos y tienen que seguir contando la historia.
+
+**Verificación:** en el mismo entorno (Linux), el modelo anterior y el nuevo tienen la misma log-probabilidad y, con la misma semilla, dan exactamente las mismas muestras. Los notebooks completos llegan a las mismas conclusiones. Una de las corridas del código anterior dio valores del modelo calibrado distintos en cerca de 1% (Brand: 293.835 contra 290.498 altas); al repetirla dio los mismos que el código nuevo. Es una variación entre ejecuciones de causa no identificada, no un efecto del cambio. Los resultados guardados en los notebooks 03, 05 y 06 siguen siendo los de la corrida original en Windows.
+
+**Código afectado:** `src/mmm_neobank/`, `tests/`, `docs/`, notebooks 03, 05, 06 y 07, `README.md`, `.github/workflows/ci.yml`, `requirements.in`, `requirements.txt`.
+
+---

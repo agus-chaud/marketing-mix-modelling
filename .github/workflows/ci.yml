@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  dbt-build:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -28,3 +28,5 @@ jobs:
         run: python 04_scripts/generar_datos.py
       - name: Build warehouse and run data tests
         run: dbt build --project-dir dbt --profiles-dir dbt
+      - name: Python tests
+        run: python -m pytest -q
