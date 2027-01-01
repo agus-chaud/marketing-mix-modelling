@@ -2,9 +2,9 @@
 
 Para quien sabe algo de Python y pandas y nunca hizo un Marketing Mix Model. Se lee en unos 10 minutos.
 
-## La historia en cinco pasos
+## La historia en seis pasos
 
-Un neobanco invierte en 8 canales de publicidad y quiere saber cuántas altas (`kyc_completed`) trae cada uno. Los datos son **simulados**: existe un script que los generó, así que se puede comparar cada estimación con la verdad.
+Un neobanco invierte en 8 canales de publicidad y quiere saber cuántas **altas** (clientes nuevos verificados, `kyc_completed` en los datos) trae cada uno. Los datos son **simulados**: existe un script que los generó, así que se puede comparar cada estimación con la verdad.
 
 ```mermaid
 flowchart LR
@@ -56,8 +56,8 @@ flowchart LR
 
 | Si tenés | Leé |
 |---|---|
-| 10 minutos | El [README](../README.md) y el [informe de presupuesto](../06_resultados/presupuesto/informe_presupuesto.md), escrito para negocio |
-| Una hora | Los notebooks [03](../03_notebooks/03_MMM_Base.ipynb) (modelo) y [07](../03_notebooks/07_Referencias_Simples.ipynb) (referencias) |
+| 5 minutos | El [informe de presupuesto](../06_resultados/presupuesto/informe_presupuesto.md), escrito para negocio |
+| Una hora | Los notebooks [03](../03_notebooks/03_MMM_Base.ipynb) (modelo) y [08](../03_notebooks/08_Evaluacion_Muchos_Datasets.ipynb) (¿fue suerte?) |
 | Una tarde | Los notebooks 01 a 09 en orden. Se leen sin ejecutarlos: los resultados están guardados |
 | Una duda del tipo "¿por qué hicieron esto?" | [`decisions.md`](../decisions.md) |
 
@@ -91,7 +91,7 @@ print(convergence_report(idata)[1])               # primero, los diagnósticos
 print(contribution_table(mmm, idata, df[TARGET].sum()).round(2))
 ```
 
-En Windows, abrir el notebook con el entorno activado (DEC-011).
+Para instalar todo: [cómo reproducir](reproducir.md).
 
 ## Para practicar
 

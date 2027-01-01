@@ -25,6 +25,7 @@ los dos archivos.
 | DEC-009 | seleccion-variables | Fuera del modelo: `first_deposit`, `mau_delta`, `referral_count` (r = 0,91 con la tendencia) |
 | DEC-010 | modelado | Holdout temporal: últimas 13 semanas (1 trimestre, 12,5%); tendencia explícita `time_index` |
 | DEC-011 | setup | Sin g++: PyTensor 3.3.3 compila con Numba; el entorno se usa siempre activado (MKL necesita `Library\bin` en el PATH) |
+| DEC-023 | evaluacion | Evaluación en 30 datasets y potencia del experimento: se mantiene el modelo base; el go-dark de 8 semanas detecta el efecto el 12% de las veces |
 | DEC-022 | transversal | Código del modelo en `src/mmm_neobank/`, con tests; guía para juniors y README corto |
 | DEC-021 | transversal | Datos generados con el script del dataset, versiones fijadas y CI; verdad del glosario movida a la carpeta sellada; resultados con referencias simples |
 | DEC-020 | optimizacion | Recomendación de presupuesto: de Google Generic hacia TikTok, UAC y OOH; ganancia real +227 altas/semana (prometía +646) |

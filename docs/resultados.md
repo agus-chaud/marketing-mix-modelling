@@ -2,15 +2,17 @@
 
 Tablas completas del proyecto. Para empezar, conviene leer la [guía](guia.md).
 
-## Problema y enfoque
-Un MMM reparte las altas semanales entre canales, base y factores externos. A diferencia de la atribución multi-touch, no necesita tracking individual, mide canales offline y estima el efecto incremental. Tres riesgos principales:
+**En resumen:** el modelo recomienda bien hacia dónde mover el presupuesto, pero estima mal el aporte de varios canales y promete más ganancia de la que consigue. El experimento de Brand no tenía potencia para corregirlo.
 
-- **La tendencia:** las altas crecen +20,6% interanual, y Brand y Apple crecen con ella
-  (r = 0,57 y 0,45).
-- **Canales sin variación:** sin semanas de contraste, su efecto queda determinado por el prior.
-- **Controles que son consecuencia del KPI.**
+## Por qué es difícil
 
-El dataset trae su script generador, así que cada estimación se puede contrastar con la verdad. El archivo con la verdad quedó sellado hasta pre-registrar las estimaciones (T8), con una salvedad: ver [Limitaciones](../README.md#limitaciones-y-próximos-pasos).
+Un MMM reparte las altas semanales entre canales, tendencia y factores externos. No sigue a cada usuario, así que también mide canales como TV. Tres cosas pueden engañarlo:
+
+- **La tendencia:** las altas crecen 20,6% por año, y el gasto en Brand y Apple crece con ellas (r = 0,57 y 0,45).
+- **Canales que nunca se apagan:** sin semanas de contraste, su efecto sale casi todo del prior.
+- **Variables que son consecuencia de las altas**, usadas como si fueran causa.
+
+Las estimaciones se registraron antes de abrir los valores verdaderos (T8), con una salvedad: ver [Limitaciones](#limitaciones).
 
 ## Fases
 
@@ -67,6 +69,16 @@ Figuras: [modelo](../06_resultados/modelado/figs/) · [experimento](../06_result
 [calibración y verdad](../06_resultados/calibracion/figs/) · [presupuesto](../06_resultados/presupuesto/figs/) ·
 [evaluación y potencia](../06_resultados/evaluacion/figs/) ·
 [EDA](../06_resultados/eda/figs/)
+
+## Limitaciones
+
+- **Datos simulados.** Validan el método, no un negocio real.
+- **Un solo negocio.** Los 30 datasets comparten las curvas verdaderas: cubren otros sorteos, no otras empresas.
+- **La verdad no estuvo del todo sellada.** Hasta la DEC-021, el glosario y la descripción del dataset incluían los ROAS y adstock verdaderos. El pre-registro prueba que las estimaciones no cambiaron después, no que nadie haya visto esos valores antes.
+- **Dependencia del prior.** Con el mismo prior para todos los canales, el error sube de 48% a 69%. Con 104 semanas no se identifican el arrastre ni los canales siempre prendidos.
+- **Sesgo por canal.** En promedio de 30 datasets, el modelo ve el 31% de las altas de TV, el 45% de TikTok y el 46% de Meta, y 1,9 veces las de Apple Search.
+- **El experimento no tiene grupo de control.** Su contrafactual quedó alto por el ruido de ese sorteo, y la prueba placebo era demasiado ancha para detectarlo.
+- **TV no tiene ROI.** Se mide en GRP y falta un costo por punto.
 
 ## Errores comunes evitados
 
