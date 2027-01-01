@@ -107,6 +107,8 @@ estimates can be checked against known ground truth (parameter recovery).
       - [x] T9.4 06_resultados/presupuesto/informe_presupuesto.md (plain language); README, decisions (DEC-019, DEC-020),
             lessons (2 cards), APRENDIZAJES, task file updated.
 - [x] T10 README + GitHub Actions running `dbt build` on generated data (no Kaggle download). DEC-021.
+- [x] Evaluation on 30 simulated datasets and power of the Brand experiment (notebooks 08 and 09). Rules pre-registered in
+      commit 01b7147. Baseline 48.0% error, no version improves it; 8-week go-dark has 12% power. DEC-023.
 - [ ] T11 Second MMM with `first_deposit` as target: which channels bring customers who deposit (compare channel ranking vs T6/T8).
 
 ## Acceptance criteria
@@ -123,4 +125,4 @@ estimates can be checked against known ground truth (parameter recovery).
   baseline wins (DEC-017). T9 will use the baseline (DEC-018). Docs synced (README, EDA_report, decisions, lessons).
 
 ## Next step
-Shared module for the model code + reading guide, then multi-dataset evaluation and experiment power. T11 comes after.
+T11.

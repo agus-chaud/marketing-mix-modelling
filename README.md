@@ -16,10 +16,10 @@ Usa 104 semanas (2021–2022) de un neobanco alemán simulado, lo que permite co
 
 ![Altas atribuidas a cada canal por los dos modelos, contra el valor real](06_resultados/calibracion/figs/T8_06_truth_vs_models.png)
 
-- **El modelo base fue el más cercano a la verdad:** error medio por canal del 45%, contra 59% del modelo calibrado con el experimento. Meta y TV quedan muy subestimados en los dos.
-- **El experimento sobrestimó a Google Brand 3,6 veces** (4.542 altas por semana contra 1.258 reales), y calibrar con él le pasó ese error al modelo.
+- **El modelo base es el más cercano a la verdad, y no por casualidad.** En el dataset original su error medio por canal fue del 45%, contra 59% del modelo calibrado con el experimento. En 30 datasets nuevos, ninguna de las otras cuatro versiones lo mejoró: 48% de error contra 50% a 69% ([notebook 08](03_notebooks/08_Evaluacion_Muchos_Datasets.ipynb)).
+- **El experimento sobrestimó a Google Brand 3,6 veces** (4.542 altas por semana contra 1.258 reales), y calibrar con él le pasó ese error al modelo. El experimento casi no tenía chances: con 8 semanas detecta el efecto el 12% de las veces. Solo comparar regiones llega al 80% ([notebook 09](03_notebooks/09_Potencia_Experimento.ipynb)).
 - **Predecir bien no alcanza.** Los dos modelos predicen con 11,7% de error y atribuyen distinto. Una regresión sin ningún canal ya logra 12,9%.
-- **La recomendación de presupuesto funciona, con una ganancia menor que la prometida:** +227 altas por semana contra +646. Solo el 0,6% de los repartos al azar la iguala, aunque recortar 30% el canal más grande ya suma 220 ([notebook 07](03_notebooks/07_Referencias_Simples.ipynb)).
+- **La recomendación de presupuesto funciona, con una ganancia menor que la prometida:** +227 altas por semana contra +646. Solo el 0,6% de los repartos al azar la iguala, aunque recortar 30% el canal más grande ya suma 220 ([notebook 07](03_notebooks/07_Referencias_Simples.ipynb)). En los 30 datasets el modelo gana 205 y la regla simple 178: no alcanza para afirmar que el modelo es mejor.
 
 Más: [resultados en detalle](docs/resultados.md) · [informe para negocio](06_resultados/presupuesto/informe_presupuesto.md) · [decisiones técnicas](decisions.md) · [diccionario de datos](01_Documentos/neobank_de_glossary.md)
 
@@ -27,12 +27,12 @@ Más: [resultados en detalle](docs/resultados.md) · [informe para negocio](06_r
 
 ```
 docs/            guía para empezar y resultados en detalle
-03_notebooks/    01 datos · 02 EDA · 03 modelo base · 04 experimento · 05 calibración y verdad · 06 presupuesto · 07 referencias
+03_notebooks/    01 datos · 02 EDA · 03 modelo base · 04 experimento · 05 calibración y verdad · 06 presupuesto · 07 referencias · 08 evaluación en 30 datasets · 09 potencia del experimento
 src/mmm_neobank/ código que comparten los notebooks
 tests/           tests de Python
 dbt/             limpieza, tabla de modelado y tests de datos
 analysis/        consultas SQL y gráficos del EDA
-04_scripts/      generar los datos y correr consultas SQL
+04_scripts/      generar los datos, correr consultas SQL y repetir la evaluación
 06_resultados/   informes, tablas y figuras
 99_otros/        parámetros verdaderos: no abrir antes de ajustar un modelo
 ```
@@ -61,9 +61,16 @@ Todos los comandos se corren desde la raíz del repo. No hace falta una cuenta d
    ```bash
    dbt build --project-dir dbt --profiles-dir dbt
    ```
-4. Correr los notebooks `01` a `07` en orden. El 05 es el más lento: unos 15 minutos (4 ajustes MCMC).
+4. Correr los notebooks `01` a `09` en orden. El 05 es el más lento: unos 15 minutos (4 ajustes MCMC).
    Los notebooks 05 y 06 leen el pre-registro del historial de git, así que necesitan un clon
    completo (sin `--depth`).
+5. Opcional: repetir la evaluación. Los notebooks 08 y 09 leen sus resultados ya guardados.
+   ```bash
+   python 04_scripts/evaluar_muchos_datasets.py --workers 4   # unos 30 minutos
+   python 04_scripts/potencia_experimento.py                  # menos de un minuto
+   ```
+   El primero saltea los datasets que ya están en `06_resultados/evaluacion/`. Para empezar de cero,
+   usar otra carpeta con `--out`.
 
 En otro sistema operativo el muestreo varía apenas: en Linux, Brand da 141.600 altas en lugar de 144.722,
 con las mismas conclusiones. Los notebooks sobrescriben figuras y tablas versionadas; para descartar esos
@@ -76,11 +83,13 @@ repite todo eso en cada pull request.
 - Los datos son simulados: validan el método, no un negocio real.
 - **El sellado de la verdad no fue completo.** Hasta la DEC-021, el glosario y la descripción del dataset incluían los ROAS y adstock verdaderos, fuera de la carpeta sellada. El pre-registro prueba que las estimaciones no cambiaron después, no que nadie haya visto esos valores antes.
 - Con 104 semanas no se identifican el arrastre ni los canales siempre prendidos.
-- El experimento es una sola serie, sin grupo de control: su contrafactual se sesgó y la prueba placebo era demasiado ancha para detectarlo.
-- La especificación base subestima Meta y TV (−71%) y sobrestima Apple Search (+99%); la verdad queda fuera del intervalo del 90% en Meta y TV.
+- El experimento es una sola serie, sin grupo de control. Su contrafactual quedó alto por el ruido de ese sorteo, y la prueba placebo era demasiado ancha para detectarlo.
+- Los 30 datasets son del mismo negocio, con las mismas curvas verdaderas: la evaluación cubre otros sorteos, no otras empresas.
+- El modelo base depende mucho de sus priors: con el mismo prior para todos los canales, el error sube de 48% a 69%.
+- La especificación base subestima TV, TikTok y Meta y sobrestima Apple Search. En promedio de 30 datasets ve el 31%, 45% y 46% de las altas de los tres primeros, y 1,9 veces las de Apple.
 - `tv_grp` está en GRP y necesita un costo por punto para calcular su ROI.
 
-**Próximos pasos:** evaluación en muchos datasets simulados y potencia del experimento · T11 MMM sobre `first_deposit`.
+**Próximos pasos:** T11 MMM sobre `first_deposit`.
 
 ## Licencia
 

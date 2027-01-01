@@ -99,3 +99,7 @@ los dos archivos.
 **DEC-022 — Código compartido, tests y guía.** La especificación del modelo, el ajuste, las métricas y las curvas verdaderas pasan a `src/mmm_neobank/`; los notebooks 03, 05, 06 y 07 las importan. El README se acorta: el detalle va a `docs/resultados.md` y la explicación desde cero, a `docs/guia.md`. **Por qué:** el modelo estaba copiado en tres notebooks, y un cambio en uno solo habría roto la comparación entre fases sin aviso. **Regla:** lo que usan dos notebooks va en `src/`; una refactorización se acepta solo si los resultados no cambian.
 
 ---
+
+**DEC-023 — Evaluación en 30 datasets y potencia del experimento.** Cinco versiones del modelo se comparan en 30 datasets nuevos con reglas pre-registradas (`01b7147`), y se simula la potencia de tres diseños para medir Brand. Resultado: ninguna versión mejora al modelo base (48,0% de error; el calibrado, 50,2%); el go-dark de 8 semanas detecta el efecto el 12% de las veces, y solo comparar regiones llega al 80%. **Por qué:** la DEC-017 salía de un solo sorteo. **Regla:** no elegir entre modelos con un solo dataset simulado, y calcular la potencia antes de correr un experimento.
+
+---

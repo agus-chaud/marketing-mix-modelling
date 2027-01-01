@@ -40,12 +40,13 @@ def build_mmm(model_config: dict | None = None) -> MMM:
     )
 
 
-def fit_mmm(X: pd.DataFrame, y: pd.Series, lift_table: pd.DataFrame | None = None, **sampler_kwargs):
+def fit_mmm(X: pd.DataFrame, y: pd.Series, lift_table: pd.DataFrame | None = None,
+            model_config: dict | None = None, **sampler_kwargs):
     """Fit the MMM, calibrated with lift_table if given. Returns (mmm, idata).
 
     The order matters: the lift test is added to a built model, and fit() reuses that model.
     """
-    mmm = build_mmm()
+    mmm = build_mmm(model_config)
     mmm.build_model(X, y)
     if lift_table is not None:
         mmm.add_lift_test_measurements(lift_table)
